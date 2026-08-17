@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfect House Garments — Prémium Textíliák</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            line-height: 1.8;
+            background-color: #F5F0EA;
+            color: #1A1410;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        /* ========== TOP NAVIGATION ========== */
+        nav {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            padding: 2rem 3rem;
+            background: rgba(139, 99, 71, 0.95);
+            border-bottom: 1px solid #4A2C14;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            color: #F5F0EA;
+            width: 100%;
+            left: 0;
+            right: 0;
+            margin: 0;
+        }
+
+        .nav-placeholder {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .nav-placeholder img {
+            flex-shrink: 0;
+            transition: transform 0.35s ease;
+        }
+
+        .nav-placeholder:hover img {
+            transform: scale(1.08);
+        }
+
+        .nav-about {
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: rgba(245, 240, 234, 0.85);
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .nav-placeholder:hover .nav-about {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .nav-parent-brand,
+        .nav-contact,
+        .nav-main-brand {
+            font-family: 'Roboto', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-weight: 400;
+            color: #F5F0EA;
+        }
+
+        .nav-parent-brand {
+            font-size: 0.75rem;
+            color: rgba(245, 240, 234, 0.65);
+            font-weight: 400;
+        }
+
+        .nav-main-brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .nav-contact {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.8rem;
+            color: rgba(245, 240, 234, 0.85);
+            letter-spacing: 0.25em;
+            justify-self: end;
+        }
+
+        .nav-contact a,
+        .nav-contact span {
+            color: rgba(245, 240, 234, 0.85);
+        }
+
+        .nav-contact a:hover {
+            color: #F5F0EA;
+        }
+
+        @keyframes slideOutDown {
+            from { opacity: 1; transform: translateY(0); }
+            to   { opacity: 0; transform: translateY(18px); }
+        }
+
+        @keyframes slideInFromTop {
+            from { opacity: 0; transform: translateY(-18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        #hero-swapword {
+            display: inline-block;
+        }
+
+        #hero-swapword.out {
+            animation: slideOutDown 0.22s ease forwards;
+        }
+
+        #hero-swapword.in {
+            animation: slideInFromTop 0.28s ease forwards;
+        }
+
+        /* ========== HERO SECTION ========== */
+        .hero {
+            width: 100vw;
+            min-height: calc(95vh + 88px);
+            margin-top: -88px;
+            margin-left: -50vw;
+            margin-right: -50vw;
+            position: relative;
+            left: 50%;
+            right: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: -10% 0 0 0;
+            background-image: url('images/hero-bg.jpg');
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(245, 240, 234, 0.85);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: flex-start;
+            gap: 3rem;
+            padding: 6rem 4rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hero-logo {
+            width: 720px;
+            flex-shrink: 0;
+        }
+
+        .hero h1 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 3.2rem;
+            color: #1A1410;
+            margin: 0;
+            line-height: 1.2;
+            padding-top: 255px;
+        }
+
+        .hero p {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            color: #7C6E62;
+            font-size: 1.15rem;
+            max-width: 640px;
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+            letter-spacing: 0.05em;
+        }
+
+        .cta-button {
+            display: inline-block;
+            border: 1px solid #8B6347;
+            color: #8B6347;
+            background: transparent;
+            padding: 1rem 2.5rem;
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .cta-button:hover {
+            background: #8B6347;
+            color: #FFFFFF;
+        }
+
+        /* ========== SECTION STYLES ========== */
+        section {
+            padding: 6rem 3rem;
+        }
+
+        section h2 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 2.8rem;
+            color: #1A1410;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-subtitle {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            font-size: 0.95rem;
+            color: #7C6E62;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-card {
+            background: #EDE5D8;
+            border: 1px solid #A89880;
+        }
+
+        /* ========== TAB SELECTOR ========== */
+        .tab-selector {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            max-width: 720px;
+            margin: 0 auto 1.5rem;
+            border: 1px solid #A89880;
+            overflow: hidden;
+        }
+
+        .tab-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 33.333%;
+            height: 100%;
+            background: #8B6347;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 0;
+        }
+
+        .tab-item {
+            position: relative;
+            z-index: 1;
+            padding: 1.25rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 0.85rem;
+            color: #7C6E62;
+            transition: color 0.35s ease;
+            user-select: none;
+        }
+
+        .tab-item:not(:last-child) {
+            border-right: 1px solid #A89880;
+        }
+
+        .tab-item.active {
+            color: #F5F0EA;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ========== PRODUCT CATEGORIES SECTION ========== */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .category-card {
+            background: #EDE5D8;
+            border: 1px solid #A89880;
+            padding: 2.5rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .category-icon {
+            display: grid;
+            place-items: center;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            color: #8B6347;
+            font-size: 2rem;
+            border: 1px solid #A89880;
+        }
+
+        .category-card h3 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 1.4rem;
+            color: #1A1410;
+            margin-bottom: 1rem;
+        }
+
+        .category-card p {
+            font-family: 'Roboto', sans-serif;
+            color: #7C6E62;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        /* ========== FABRIC TYPES SECTION ========== */
+        .fabric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .fabric-card {
+            background: #EDE5D8;
+            border: 1px solid #A89880;
+            padding: 2.5rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .fabric-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .fabric-card h3 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 1.4rem;
+            color: #1A1410;
+            margin-bottom: 1rem;
+        }
+
+        .fabric-card p {
+            font-family: 'Roboto', sans-serif;
+            color: #7C6E62;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            line-height: 1.8;
+        }
+
+        .fabric-category {
+            font-family: 'Roboto', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #8B6347;
+            font-size: 0.85rem;
+        }
+
+        /* ========== FÜGGÖNY TÍPUSOK ========== */
+        .curtain-types {
+            padding: 0 0 3rem;
+        }
+
+        .categories {
+            padding-bottom: 0;
+        }
+
+        .curtain-types h2 {
+            padding: 0 3rem;
+            font-weight: 700;
+        }
+
+        .curtain-types .section-subtitle {
+            padding: 0 3rem;
+        }
+
+        .curtain-row {
+            display: flex;
+            min-height: 400px;
+            border-top: 1px solid #A89880;
+        }
+
+        .curtain-row:last-child {
+            border-bottom: 1px solid #A89880;
+        }
+
+        .curtain-visual {
+            flex: 0 0 60%;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding: 2.5rem 3rem;
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+        }
+
+        .curtain-visual::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.35) 0%, transparent 55%);
+        }
+
+        .curtain-visual-label {
+            position: relative;
+            z-index: 1;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            font-size: 3.5rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .curtain-info {
+            flex: 0 0 40%;
+            border-left: 1px solid #A89880;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3.5rem 4rem;
+        }
+
+        .curtain-info h3 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 1.4rem;
+            color: #1A1410;
+            margin-bottom: 1.25rem;
+        }
+
+        .curtain-info p {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            color: #7C6E62;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        .brands {
+            padding-top: 6rem;
+        }
+
+        /* ========== BRANDS SECTION ========== */
+        .brands-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: center;
+        }
+
+        .brand-name {
+            padding: 1rem 1.5rem;
+            background: #EDE5D8;
+            border: 1px solid #A89880;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #1A1410;
+            transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+
+        .brand-name:hover {
+            background: #8B6347;
+            color: #ffffff;
+            transform: scale(1.02);
+        }
+
+        /* ========== GALLERY SECTION ========== */
+        .references {
+            padding-top: 3rem;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gallery-card {
+            border: 1px solid #A89880;
+            background: #EDE5D8;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .gallery-card img {
+            display: block;
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-card:hover img {
+            transform: scale(1.03);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            transition: background 0.35s ease;
+        }
+
+        .gallery-overlay-title {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 500;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #F5F0EA;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .gallery-overlay-text {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            font-size: 0.9rem;
+            color: rgba(245, 240, 234, 0.8);
+            margin-top: 0.75rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.35s ease 0.05s, transform 0.35s ease 0.05s;
+        }
+
+        .gallery-card:hover .gallery-overlay {
+            background: rgba(0, 0, 0, 0.80);
+        }
+
+        .gallery-card:hover .gallery-overlay-title,
+        .gallery-card:hover .gallery-overlay-text {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ========== ABOUT SECTION ========== */
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .about-content p {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            color: #7C6E62;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            letter-spacing: 0.03em;
+        }
+
+        /* ========== CONTACT SECTION ========== */
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .contact-item {
+            margin-bottom: 2rem;
+        }
+
+        .contact-item h3 {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #1A1410;
+        }
+
+        .contact-item p,
+        .contact-item a {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            color: #7C6E62;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        .contact-item a:hover {
+            color: #8B6347;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+            color: #1A1410;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            border: 1px solid #A89880;
+            background: #EDE5D8;
+            color: #1A1410;
+            padding: 1rem;
+            font-size: 1rem;
+            line-height: 1.8;
+            resize: vertical;
+            width: 100%;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #8B6347;
+            background: #ffffff;
+        }
+
+        .form-submit {
+            border: 1px solid #8B6347;
+            background: transparent;
+            color: #8B6347;
+            padding: 1rem 2rem;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .form-submit:hover {
+            background: #8B6347;
+            color: #ffffff;
+        }
+
+        /* ========== FOOTER ========== */
+        footer {
+            padding: 3rem;
+            text-align: center;
+            border-top: 1px solid #A89880;
+            background: transparent;
+            color: #7C6E62;
+        }
+
+        .footer-nav {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-nav a {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            font-size: 0.9rem;
+            color: #1A1410;
+            transition: color 0.3s ease;
+        }
+
+        .footer-nav a:hover {
+            color: #8B6347;
+        }
+
+        .footer-content p {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            color: #7C6E62;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+                padding: 1.5rem 1.5rem;
+            }
+
+            .nav-contact {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .hero {
+                padding: 5rem 1.5rem;
+                min-height: 85vh;
+            }
+
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+                max-width: 100%;
+            }
+
+            section {
+                padding: 4rem 1.5rem;
+            }
+
+            section h2 {
+                font-size: 2.3rem;
+            }
+
+            .categories-grid,
+            .fabric-grid,
+            .contact-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .brands-list {
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav {
+                padding: 1rem 1rem;
+            }
+
+            .hero h1 {
+                font-size: 2.4rem;
+            }
+
+            .hero p {
+                font-size: 0.95rem;
+            }
+
+            .cta-button,
+            .form-submit {
+                padding: 0.9rem 1.8rem;
+                font-size: 0.9rem;
+            }
+
+            section {
+                padding: 3rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== TOP NAVIGATION ========== -->
+    <nav>
+        <div class="nav-placeholder">
+            <img src="images/colorway1.png" alt="Colorway" style="height: 60px; width: auto; display: block;">
+            <span class="nav-about">About Us</span>
+        </div>
+        <div class="nav-main-brand">Perfect House Enterieur</div>
+        <div class="nav-contact">
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <!-- ========== HERO SECTION ========== -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <img class="hero-logo" src="images/logonobg.png" alt="Perfect House Enterieur">
+            <h1>Prémium<br><span id="hero-swapword">Textíliák</span><br>Otthonába</h1>
+        </div>
+    </section>
+
+    <!-- ========== PRODUCT CATEGORIES ========== -->
+    <section class="categories" id="categories">
+        <div class="tab-selector">
+            <div class="tab-slider"></div>
+            <div class="tab-item active" data-tab="garments">Garments</div>
+            <div class="tab-item" data-tab="furniture">Furniture</div>
+            <div class="tab-item" data-tab="design">Design</div>
+        </div>
+
+        <div class="tab-content active" id="tab-garments">
+        </div>
+
+        <div class="tab-content" id="tab-furniture">
+            <div class="categories-grid">
+                <div class="category-card">
+                    <div class="category-icon">✨</div>
+                    <h3>Egyedi Bútorok</h3>
+                    <p>Teljesen egyedi bútortervezés és kivitelezés</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">💡</div>
+                    <h3>Lámpa</h3>
+                    <p>Állólámpa, Mennyezeti és Olvasólámpa</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">🪑</div>
+                    <h3>Ágytámla</h3>
+                    <p>Egyedi kárpitozott ágyfélfák</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-design">
+            <div class="categories-grid">
+                <div class="category-card">
+                    <div class="category-icon">🧱</div>
+                    <h3>Falburkolat</h3>
+                    <p>Prémium falburkolati megoldások</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">🖼️</div>
+                    <h3>Enteriőr Tervezés</h3>
+                    <p>Teljes körű belső tér kialakítás</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">📐</div>
+                    <h3>Egyedi Megoldások</h3>
+                    <p>Személyre szabott design koncepciók</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========== FÜGGÖNY TÍPUSOK ========== -->
+    <section class="curtain-types">
+        <h2>Függöny Típusok</h2>
+
+        <div class="curtain-row">
+            <div class="curtain-visual" style="background-image: url('images/fenyatereszto.png');">
+                <span class="curtain-visual-label" style="color: #F5F0EA;">Fényáteresztő</span>
+            </div>
+            <div class="curtain-info">
+                <h3>Fényáteresztő</h3>
+                <p>Engedi át a természetes fényt, könnyű és légies hatást kelt. Fehér és színes változatokban, spanyol textilből.</p>
+            </div>
+        </div>
+
+        <div class="curtain-row">
+            <div class="curtain-visual" style="background-image: url('images/dimout.jpg');">
+                <span class="curtain-visual-label" style="color: #F5F0EA;">Dim-out</span>
+            </div>
+            <div class="curtain-info">
+                <h3>Dim-out</h3>
+                <p>Részlegesen szűri a fényt, védelmet nyújt a közvetlen napsugárzás ellen, de nem sötétít teljesen.</p>
+            </div>
+        </div>
+
+        <div class="curtain-row">
+            <div class="curtain-visual" style="background-image: url('images/blackout.png');">
+                <span class="curtain-visual-label" style="color: #F5F0EA;">Blackout</span>
+            </div>
+            <div class="curtain-info">
+                <h3>Blackout</h3>
+                <p>Teljes sötétítés, ideális hálószobába vagy médiaszobába.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== BRANDS ========== -->
+    <section class="brands">
+        <h2>Márkáink</h2>
+        <p class="section-subtitle">Török és Spanyol prémium textíliák</p>
+        <div class="brands-list">
+            <div class="brand-name">Amento</div>
+            <div class="brand-name">Rioma</div>
+            <div class="brand-name">Sati</div>
+            <div class="brand-name">Christian Fischbacher</div>
+            <div class="brand-name">Ado</div>
+            <div class="brand-name">Carillo</div>
+            <div class="brand-name">Chanan</div>
+        </div>
+    </section>
+
+    <!-- ========== GALLERY SECTION ========== -->
+    <section class="references">
+        <h2>Referenciák</h2>
+        <p class="section-subtitle">Válogatott textil és enteriőr fotóink</p>
+        <div class="gallery-grid">
+            <div class="gallery-card">
+                <img src="images/IMG_1186.jpeg" alt="Referenciamunka 1">
+                <div class="gallery-overlay">
+                    <div class="gallery-overlay-title">Fényáteresztő</div>
+                    <div class="gallery-overlay-text">Len hatású, áttetsző anyag, természetes fénybeengedéssel.</div>
+                </div>
+            </div>
+            <div class="gallery-card">
+                <img src="images/IMG_1187.jpeg" alt="Referenciamunka 2">
+                <div class="gallery-overlay">
+                    <div class="gallery-overlay-title">Dim-out + Sheers</div>
+                    <div class="gallery-overlay-text">Kétréteges megoldás, meleg fényszűréssel és mélységgel.</div>
+                </div>
+            </div>
+            <div class="gallery-card">
+                <img src="images/IMG_5494.JPG" alt="Referenciamunka 3">
+                <div class="gallery-overlay">
+                    <div class="gallery-overlay-title">Blackout + Sheers</div>
+                    <div class="gallery-overlay-text">Teljes fénykontroll, hálószobai kétréteges kombináció.</div>
+                </div>
+            </div>
+            <div class="gallery-card">
+                <img src="images/IMG_5502.JPG" alt="Referenciamunka 4">
+                <div class="gallery-overlay">
+                    <div class="gallery-overlay-title">Blackout + Sheers</div>
+                    <div class="gallery-overlay-text">Krém-szürke rétegezés, elegáns és világos összeállítás.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ========== CONTACT ========== -->
+    <section class="contact" id="contact">
+        <h2>Kapcsolat</h2>
+        <div class="contact-wrapper">
+            <div class="contact-info">
+                <div class="contact-item">
+                    <h3>Email</h3>
+                    <p><a href="mailto:imrereicher@t-email.hu">imrereicher@t-email.hu</a></p>
+                </div>
+                <div class="contact-item">
+                    <h3>Telefon</h3>
+                    <p>+36 30 448 4583</p>
+                </div>
+                <div class="contact-item">
+                    <h3>Cím</h3>
+                    <p>9700, Szombathely, Kenderesi u. 3/C</p>
+                </div>
+            </div>
+            <form class="contact-form">
+                <div class="form-group">
+                    <label for="name">Név</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">Üzenet</label>
+                    <textarea id="message" name="message" required></textarea>
+                </div>
+                <button type="submit" class="form-submit">Küldés</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-nav">
+                <a href="#categories">Garments</a>
+                <a href="#" class="nav-parent-brand">Enterieur</a>
+                <a href="#contact">Kapcsolat</a>
+            </div>
+            <p>© 2025 Perfect House Enterieur — Minden jog fenntartva</p>
+        </div>
+    </footer>
+    <script>
+        const tabItems = document.querySelectorAll('.tab-item');
+        const tabSlider = document.querySelector('.tab-slider');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const swapWord = document.getElementById('hero-swapword');
+
+        const wordMap = {
+            garments:  'Textíliák',
+            furniture: 'Bútorok',
+            design:    'Megoldások'
+        };
+
+        tabItems.forEach((item, index) => {
+            item.addEventListener('click', () => {
+                tabItems.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                item.classList.add('active');
+                tabSlider.style.transform = `translateX(${index * 100}%)`;
+                document.getElementById('tab-' + item.dataset.tab).classList.add('active');
+
+                const newWord = wordMap[item.dataset.tab];
+                swapWord.classList.remove('in');
+                swapWord.classList.add('out');
+                setTimeout(() => {
+                    swapWord.textContent = newWord;
+                    swapWord.classList.remove('out');
+                    swapWord.classList.add('in');
+                }, 220);
+            });
+        });
+    </script>
+</body>
+</html>
