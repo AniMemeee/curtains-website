@@ -179,12 +179,23 @@
             background-size: cover;
             background-position: center top;
             background-repeat: no-repeat;
+            transform: scale(1);
+            transition: transform 0.8s ease, opacity 0.4s ease;
+        }
+
+        .hero-bg.zoomed {
+            transform: scale(1.08);
         }
 
         .hero-overlay {
             position: absolute;
             inset: 0;
             background: rgba(245, 240, 234, 0.85);
+            transition: background 0.6s ease;
+        }
+
+        .hero-overlay.cleared {
+            background: rgba(245, 240, 234, 0.05);
         }
 
         .hero-content {
@@ -199,12 +210,83 @@
             margin: 0 auto;
         }
 
-        .hero-logo {
-            width: 720px;
+        .hero-glow-logo,
+        .hero-glow-text {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 60% at center,
+                rgba(191, 175, 126, 0.55) 0%,
+                rgba(191, 175, 126, 0.32) 45%,
+                rgba(191, 175, 126, 0) 100%);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            pointer-events: none;
+            -webkit-mask-image: radial-gradient(ellipse 55% 55% at center, #000 0%, #000 30%, transparent 82%);
+            mask-image: radial-gradient(ellipse 55% 55% at center, #000 0%, #000 30%, transparent 82%);
+        }
+
+        .hero-glow-logo.visible,
+        .hero-glow-text.visible {
+            opacity: 1;
+        }
+
+        .hero-dots-logo,
+        .hero-dots-text {
+            position: absolute;
+            inset: 0;
+            background-image: url('images/dotted.png');
+            background-size: 286px auto;
+            background-position: center;
+            background-repeat: no-repeat;
+            mix-blend-mode: multiply;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            pointer-events: none;
+            -webkit-mask-image: radial-gradient(ellipse 55% 55% at center, #000 0%, #000 30%, transparent 82%);
+            mask-image: radial-gradient(ellipse 55% 55% at center, #000 0%, #000 30%, transparent 82%);
+        }
+
+        .hero-dots-text {
+            background-size: 412px auto;
+            background-position: calc(50% - 100px) center;
+        }
+
+        .hero-dots-logo.visible,
+        .hero-dots-text.visible {
+            opacity: 0.75;
+        }
+
+        .hero-logo-wrap {
+            position: relative;
             flex-shrink: 0;
         }
 
+        .hero-logo-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -2rem;
+            background: radial-gradient(ellipse 70% 70% at center,
+                rgba(255, 255, 255, 0.15) 0%,
+                rgba(255, 255, 255, 0.08) 45%,
+                rgba(255, 255, 255, 0) 100%);
+            filter: blur(8px);
+            pointer-events: none;
+        }
+
+        .hero-logo {
+            position: relative;
+            width: 720px;
+            display: block;
+        }
+
+        .hero-text-wrap {
+            position: relative;
+            padding: 3rem 4rem;
+            margin: 200px -4rem 0;
+        }
+
         .hero h1 {
+            position: relative;
             font-family: 'Roboto', sans-serif;
             font-weight: 700;
             text-transform: uppercase;
@@ -213,7 +295,7 @@
             color: #1A1410;
             margin: 0;
             line-height: 1.2;
-            padding-top: 255px;
+            text-shadow: 0px 3px 8px rgba(0, 0, 0, 0.25);
         }
 
         .hero p {
@@ -251,6 +333,38 @@
             padding: 6rem 3rem;
         }
 
+        .page-body {
+            display: none;
+        }
+
+        .page-body.active {
+            display: block;
+        }
+
+        #back-to-top {
+            position: fixed;
+            right: 2rem;
+            bottom: 2rem;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #A89880;
+            border-radius: 50%;
+            background: #8B6347;
+            color: #F5F0EA;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(26, 20, 16, 0.25);
+            z-index: 50;
+            transition: background 0.25s ease, transform 0.25s ease;
+        }
+
+        #back-to-top:hover {
+            background: #9A6B49;
+            transform: translateY(-3px);
+        }
+
         section h2 {
             font-family: 'Roboto', sans-serif;
             font-weight: 300;
@@ -280,12 +394,19 @@
 
         /* ========== TAB SELECTOR ========== */
         .tab-selector {
-            position: relative;
+            position: absolute;
+            top: 73.5%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
+            width: 90%;
             max-width: 720px;
-            margin: 0 auto 1.5rem;
-            border: 1px solid #A89880;
+            border: 1px solid #D8D3CB;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 3px 20px rgba(26, 20, 16, 0.18);
             overflow: hidden;
         }
 
@@ -295,9 +416,14 @@
             left: 0;
             width: 33.333%;
             height: 100%;
-            background: #8B6347;
-            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #9A6B49;
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
             z-index: 0;
+        }
+
+        .tab-slider.visible {
+            opacity: 1;
         }
 
         .tab-item {
@@ -311,17 +437,31 @@
             text-transform: uppercase;
             letter-spacing: 0.2em;
             font-size: 0.85rem;
-            color: #7C6E62;
-            transition: color 0.35s ease;
+            color: #4A4A4A;
+            transition: color 0.35s ease, box-shadow 0.3s ease;
             user-select: none;
         }
 
         .tab-item:not(:last-child) {
-            border-right: 1px solid #A89880;
+            border-right: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .tab-item:hover {
+            box-shadow: 0 16px 34px -8px rgba(26, 20, 16, 0.5);
+        }
+
+        .tab-item-label {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .tab-item:hover .tab-item-label {
+            transform: scale(1.18);
         }
 
         .tab-item.active {
-            color: #F5F0EA;
+            color: #FFFFFF;
+            font-weight: 700;
         }
 
         .tab-content {
@@ -496,7 +636,7 @@
 
         .curtain-info h3 {
             font-family: 'Roboto', sans-serif;
-            font-weight: 300;
+            font-weight: 500;
             text-transform: uppercase;
             letter-spacing: 0.15em;
             font-size: 1.4rem;
@@ -512,8 +652,16 @@
             line-height: 1.8;
         }
 
+        .curtain-info-item:not(:last-child) {
+            margin-bottom: 2.5rem;
+        }
+
         .brands {
             padding-top: 6rem;
+        }
+
+        .brands h2 {
+            font-weight: 700;
         }
 
         /* ========== BRANDS SECTION ========== */
@@ -550,12 +698,24 @@
             padding-top: 3rem;
         }
 
+        .references h2 {
+            font-weight: 700;
+        }
+
         .gallery-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 1.5rem;
             max-width: 1400px;
             margin: 0 auto;
+        }
+
+        .gallery-grid-2x2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .gallery-grid-2x2 .gallery-card img {
+            height: 480px;
         }
 
         .gallery-card {
@@ -578,6 +738,15 @@
             transform: scale(1.03);
         }
 
+        .gallery-img-hinta {
+            object-position: center 100%;
+            transform: scale(1.2);
+        }
+
+        .gallery-card:hover .gallery-img-hinta {
+            transform: scale(1.24);
+        }
+
         .gallery-overlay {
             position: absolute;
             inset: 0;
@@ -593,7 +762,7 @@
 
         .gallery-overlay-title {
             font-family: 'Roboto', sans-serif;
-            font-weight: 500;
+            font-weight: 700;
             font-size: 1.2rem;
             text-transform: uppercase;
             letter-spacing: 0.2em;
@@ -641,16 +810,113 @@
         }
 
         /* ========== CONTACT SECTION ========== */
-        .contact-wrapper {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0rem;
-            max-width: 1000px;
+        .contact {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('images/dotted.png');
+            background-size: 900px auto;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.05;
+            mix-blend-mode: multiply;
+            pointer-events: none;
+        }
+
+        .contact h2 {
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .contact-heading {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 4.5rem;
+        }
+
+        .contact-heading-ghost {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -58%);
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: clamp(3.5rem, 11vw, 8.5rem);
+            color: rgba(139, 99, 71, 0.06);
+            white-space: nowrap;
+            z-index: -1;
+            user-select: none;
+        }
+
+        .contact-intro {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            color: #7C6E62;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            max-width: 480px;
             margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-divider {
+            width: 48px;
+            height: 2px;
+            background: #8B6347;
+            margin: 1.75rem auto 0;
+        }
+
+        .contact-wrapper {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 0.85fr 1.15fr;
+            gap: 5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            align-items: stretch;
+        }
+
+        .contact-info {
+            position: relative;
+            padding-right: 3rem;
+            border-right: 1px solid #A89880;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .contact-item {
-            margin-bottom: 2rem;
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 2.25rem;
+        }
+
+        .contact-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .contact-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.3rem;
+            width: 2px;
+            height: calc(100% - 0.6rem);
+            background: #8B6347;
+            opacity: 0.35;
+            transition: opacity 0.3s ease;
+        }
+
+        .contact-item:hover::before {
+            opacity: 1;
         }
 
         .contact-item h3 {
@@ -674,6 +940,23 @@
 
         .contact-item a:hover {
             color: #8B6347;
+        }
+
+        .contact-form-wrap {
+            background: rgba(237, 229, 216, 0.55);
+            border: 1px solid #A89880;
+            padding: 3rem;
+            box-shadow: 0 24px 55px rgba(26, 20, 16, 0.06);
+        }
+
+        .contact-form-kicker {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            font-size: 0.8rem;
+            color: #8B6347;
+            margin-bottom: 1.5rem;
         }
 
         .contact-form {
@@ -703,13 +986,19 @@
             font-family: 'Roboto', sans-serif;
             font-weight: 300;
             border: 1px solid #A89880;
-            background: #EDE5D8;
+            background: #FFFFFF;
             color: #1A1410;
-            padding: 1rem;
+            padding: 1rem 1.1rem;
             font-size: 1rem;
             line-height: 1.8;
             resize: vertical;
             width: 100%;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-group input:hover,
+        .form-group textarea:hover {
+            border-color: #8B6347;
         }
 
         .form-group input:focus,
@@ -717,24 +1006,39 @@
             outline: none;
             border-color: #8B6347;
             background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(139, 99, 71, 0.14);
         }
 
         .form-submit {
+            align-self: flex-start;
             border: 1px solid #8B6347;
-            background: transparent;
-            color: #8B6347;
-            padding: 1rem 2rem;
+            background: #8B6347;
+            color: #F5F0EA;
+            padding: 1.15rem 3rem;
             font-family: 'Roboto', sans-serif;
-            font-weight: 300;
+            font-weight: 500;
             text-transform: uppercase;
-            letter-spacing: 0.15em;
+            letter-spacing: 0.2em;
             cursor: pointer;
-            transition: background 0.3s ease, color 0.3s ease;
+            box-shadow: 0 10px 24px rgba(139, 99, 71, 0.25);
+            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
         }
 
         .form-submit:hover {
-            background: #8B6347;
-            color: #ffffff;
+            background: #9A6B49;
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px rgba(139, 99, 71, 0.35);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.in-view {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         /* ========== FOOTER ========== */
@@ -814,8 +1118,28 @@
 
             .categories-grid,
             .fabric-grid,
-            .contact-wrapper {
+            .contact-wrapper,
+            .gallery-grid-2x2 {
                 grid-template-columns: 1fr;
+            }
+
+            .contact-wrapper {
+                gap: 3rem;
+            }
+
+            .contact-info {
+                padding-right: 0;
+                padding-bottom: 2.5rem;
+                border-right: none;
+                border-bottom: 1px solid #A89880;
+            }
+
+            .contact-form-wrap {
+                padding: 2rem;
+            }
+
+            .contact-heading-ghost {
+                display: none;
             }
 
             .brands-list {
@@ -866,157 +1190,229 @@
         <div class="hero-bg"></div>
         <div class="hero-overlay"></div>
         <div class="hero-content">
-            <img class="hero-logo" src="images/logonobg.png" alt="Perfect House Enterieur">
-            <h1>Prémium<br><span id="hero-swapword">Textíliák</span><br>Otthonába</h1>
+            <div class="hero-logo-wrap">
+                <div class="hero-glow-logo"></div>
+                <div class="hero-dots-logo"></div>
+                <img class="hero-logo" src="images/logonobg.png" alt="Perfect House Enterieur">
+            </div>
+            <div class="hero-text-wrap">
+                <div class="hero-glow-text"></div>
+                <div class="hero-dots-text"></div>
+                <h1>Prémium<br><span id="hero-swapword">Textíliák</span><br>Otthonába</h1>
+            </div>
+        </div>
+        <div class="tab-selector">
+            <div class="tab-slider"></div>
+            <div class="tab-item" data-tab="garments"><span class="tab-item-label">Garments</span></div>
+            <div class="tab-item" data-tab="furniture"><span class="tab-item-label">Furniture</span></div>
+            <div class="tab-item" data-tab="design"><span class="tab-item-label">Design</span></div>
         </div>
     </section>
 
     <!-- ========== PRODUCT CATEGORIES ========== -->
     <section class="categories" id="categories">
-        <div class="tab-selector">
-            <div class="tab-slider"></div>
-            <div class="tab-item active" data-tab="garments">Garments</div>
-            <div class="tab-item" data-tab="furniture">Furniture</div>
-            <div class="tab-item" data-tab="design">Design</div>
-        </div>
-
         <div class="tab-content active" id="tab-garments">
         </div>
 
         <div class="tab-content" id="tab-furniture">
-            <div class="categories-grid">
-                <div class="category-card">
-                    <div class="category-icon">✨</div>
-                    <h3>Egyedi Bútorok</h3>
-                    <p>Teljesen egyedi bútortervezés és kivitelezés</p>
-                </div>
-                <div class="category-card">
-                    <div class="category-icon">💡</div>
-                    <h3>Lámpa</h3>
-                    <p>Állólámpa, Mennyezeti és Olvasólámpa</p>
-                </div>
-                <div class="category-card">
-                    <div class="category-icon">🪑</div>
-                    <h3>Ágytámla</h3>
-                    <p>Egyedi kárpitozott ágyfélfák</p>
-                </div>
-            </div>
         </div>
 
         <div class="tab-content" id="tab-design">
-            <div class="categories-grid">
-                <div class="category-card">
-                    <div class="category-icon">🧱</div>
-                    <h3>Falburkolat</h3>
-                    <p>Prémium falburkolati megoldások</p>
-                </div>
-                <div class="category-card">
-                    <div class="category-icon">🖼️</div>
-                    <h3>Enteriőr Tervezés</h3>
-                    <p>Teljes körű belső tér kialakítás</p>
-                </div>
-                <div class="category-card">
-                    <div class="category-icon">📐</div>
-                    <h3>Egyedi Megoldások</h3>
-                    <p>Személyre szabott design koncepciók</p>
-                </div>
-            </div>
         </div>
     </section>
 
 
-    <!-- ========== FÜGGÖNY TÍPUSOK ========== -->
-    <section class="curtain-types">
-        <h2>Függöny Típusok</h2>
-
-        <div class="curtain-row">
-            <div class="curtain-visual" style="background-image: url('images/fenyatereszto.png');">
-                <span class="curtain-visual-label" style="color: #F5F0EA;">Fényáteresztő</span>
-            </div>
-            <div class="curtain-info">
-                <h3>Fényáteresztő</h3>
-                <p>Engedi át a természetes fényt, könnyű és légies hatást kelt. Fehér és színes változatokban, spanyol textilből.</p>
-            </div>
-        </div>
-
-        <div class="curtain-row">
-            <div class="curtain-visual" style="background-image: url('images/dimout.jpg');">
-                <span class="curtain-visual-label" style="color: #F5F0EA;">Dim-out</span>
-            </div>
-            <div class="curtain-info">
-                <h3>Dim-out</h3>
-                <p>Részlegesen szűri a fényt, védelmet nyújt a közvetlen napsugárzás ellen, de nem sötétít teljesen.</p>
-            </div>
-        </div>
-
-        <div class="curtain-row">
-            <div class="curtain-visual" style="background-image: url('images/blackout.png');">
-                <span class="curtain-visual-label" style="color: #F5F0EA;">Blackout</span>
-            </div>
-            <div class="curtain-info">
-                <h3>Blackout</h3>
-                <p>Teljes sötétítés, ideális hálószobába vagy médiaszobába.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- ========== BRANDS ========== -->
-    <section class="brands">
-        <h2>Márkáink</h2>
-        <p class="section-subtitle">Török és Spanyol prémium textíliák</p>
-        <div class="brands-list">
-            <div class="brand-name">Amento</div>
-            <div class="brand-name">Rioma</div>
-            <div class="brand-name">Sati</div>
-            <div class="brand-name">Christian Fischbacher</div>
-            <div class="brand-name">Ado</div>
-            <div class="brand-name">Carillo</div>
-            <div class="brand-name">Chanan</div>
-        </div>
-    </section>
-
-    <!-- ========== GALLERY SECTION ========== -->
-    <section class="references">
-        <h2>Referenciák</h2>
-        <p class="section-subtitle">Válogatott textil és enteriőr fotóink</p>
-        <div class="gallery-grid">
-            <div class="gallery-card">
-                <img src="images/IMG_1186.jpeg" alt="Referenciamunka 1">
-                <div class="gallery-overlay">
-                    <div class="gallery-overlay-title">Fényáteresztő</div>
-                    <div class="gallery-overlay-text">Len hatású, áttetsző anyag, természetes fénybeengedéssel.</div>
+    <!-- ========== GARMENTS / DESIGN PAGE BODY ========== -->
+    <div class="page-body active" id="page-body-default">
+        <!-- ========== GALLERY SECTION ========== -->
+        <section class="references">
+            <h2>Referenciák</h2>
+            <p class="section-subtitle">Válogatott textil és enteriőr fotóink</p>
+            <div class="gallery-grid">
+                <div class="gallery-card">
+                    <img src="images/IMG_5502.JPG" alt="Referenciamunka 4">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Blackout + Sheers</div>
+                        <div class="gallery-overlay-text">Krém-szürke rétegezés, elegáns és világos összeállítás.</div>
+                    </div>
+                </div>
+                <div class="gallery-card">
+                    <img src="images/IMG_1187.jpeg" alt="Referenciamunka 2">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Dim-out + Sheers</div>
+                        <div class="gallery-overlay-text">Kétréteges megoldás, meleg fényszűréssel és mélységgel.</div>
+                    </div>
+                </div>
+                <div class="gallery-card">
+                    <img src="images/IMG_1186.jpeg" alt="Referenciamunka 1">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Fényáteresztő</div>
+                        <div class="gallery-overlay-text">Len hatású, áttetsző anyag, természetes fénybeengedéssel.</div>
+                    </div>
+                </div>
+                <div class="gallery-card">
+                    <img src="images/pillows.png" alt="Díszpárna">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Díszpárna</div>
+                        <div class="gallery-overlay-text">Prémium bársony huzatok, egyedi díszpárna készítéssel.</div>
+                    </div>
                 </div>
             </div>
-            <div class="gallery-card">
-                <img src="images/IMG_1187.jpeg" alt="Referenciamunka 2">
-                <div class="gallery-overlay">
-                    <div class="gallery-overlay-title">Dim-out + Sheers</div>
-                    <div class="gallery-overlay-text">Kétréteges megoldás, meleg fényszűréssel és mélységgel.</div>
-                </div>
-            </div>
-            <div class="gallery-card">
-                <img src="images/IMG_5494.JPG" alt="Referenciamunka 3">
-                <div class="gallery-overlay">
-                    <div class="gallery-overlay-title">Blackout + Sheers</div>
-                    <div class="gallery-overlay-text">Teljes fénykontroll, hálószobai kétréteges kombináció.</div>
-                </div>
-            </div>
-            <div class="gallery-card">
-                <img src="images/IMG_5502.JPG" alt="Referenciamunka 4">
-                <div class="gallery-overlay">
-                    <div class="gallery-overlay-title">Blackout + Sheers</div>
-                    <div class="gallery-overlay-text">Krém-szürke rétegezés, elegáns és világos összeállítás.</div>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
 
+        <section class="curtain-types">
+            <h2>Kínálat - típus szerint</h2>
+
+            <div class="curtain-row">
+                <div class="curtain-visual" style="background-image: url('images/fenyatereszto.png');">
+                    <span class="curtain-visual-label" style="color: #F5F0EA;">Fényáteresztő</span>
+                </div>
+                <div class="curtain-info">
+                    <h3>Fényáteresztő</h3>
+                    <p>Át engedi a természetes fényt, könnyű és légies hatást kelt. Fehér és színes változatokban, spanyol textilből.</p>
+                </div>
+            </div>
+
+            <div class="curtain-row">
+                <div class="curtain-visual" style="background-image: url('images/dimout.jpg');">
+                    <span class="curtain-visual-label" style="color: #F5F0EA;">Dekor</span>
+                </div>
+                <div class="curtain-info">
+                    <h3>Dekor</h3>
+                    <p>Kiegészítő dekorációs elemek és stílusdarabok, amelyek egyedivé teszik az enteriőrt. Válogatott díszek és textilkiegészítők prémium otthonokhoz.</p>
+                </div>
+            </div>
+
+            <div class="curtain-row">
+                <div class="curtain-visual" style="background-image: url('images/blackout.png');">
+                    <span class="curtain-visual-label" style="color: #F5F0EA;">Dim-/Blackout</span>
+                </div>
+                <div class="curtain-info">
+                    <div class="curtain-info-item">
+                        <h3>Dim-out</h3>
+                        <p>Részlegesen szűri a fényt (90%), védelmet nyújt a közvetlen napsugárzás ellen, de nem sötétít teljesen.</p>
+                    </div>
+                    <div class="curtain-info-item">
+                        <h3>Blackout</h3>
+                        <p>Teljes sötétítés (100%), ideális hálószobába vagy médiaszobába.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="curtain-row">
+                <div class="curtain-visual" style="background-image: url('images/textileusage.png');">
+                    <span class="curtain-visual-label" style="color: #F5F0EA;">Kiegészítők</span>
+                </div>
+                <div class="curtain-info">
+                    <h3>Kiegészítők</h3>
+                    <p>Díszpárnahuzat, ágytakaró, lámpaernyő és további egyedi darabok saját textíliáinkból, igény szerint elkészítve.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== BRANDS ========== -->
+        <section class="brands">
+            <h2>Márkáink</h2>
+            <p class="section-subtitle">Török és Spanyol prémium textíliák</p>
+            <div class="brands-list">
+                <div class="brand-name">Amento</div>
+                <div class="brand-name">Rioma</div>
+                <div class="brand-name">Sati</div>
+                <div class="brand-name">Christian Fischbacher</div>
+                <div class="brand-name">Ado</div>
+                <div class="brand-name">Carillo</div>
+                <div class="brand-name">Chanan</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== FURNITURE PAGE BODY ========== -->
+    <div class="page-body" id="page-body-furniture">
+        <section class="references">
+            <h2>Bútor Referenciák</h2>
+            <p class="section-subtitle">Válogatott bútor és enteriőr munkáink</p>
+            <div class="gallery-grid">
+                <div class="gallery-card">
+                    <img src="images/furnit_ref1.jpeg" alt="Bútor referencia 1">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Egyedi Dohányzóasztal</div>
+                        <div class="gallery-overlay-text">Egyedi tervezésű dohányzóasztal, prémium faanyagból, meleg és elegáns nappali hangulatért.</div>
+                    </div>
+                </div>
+                <div class="gallery-card">
+                    <img src="images/furnit_ref2.jpg" alt="Bútor referencia 2">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Konyhapult és Bárszék</div>
+                        <div class="gallery-overlay-text">Márvány konyhasziget egyedi tervezésű bárszékkel és világítással.</div>
+                    </div>
+                </div>
+                <div class="gallery-card">
+                    <img src="images/furnit_ref3.JPG" alt="Bútor referencia 3">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Egyedi Íróasztal</div>
+                        <div class="gallery-overlay-text">Fa íróasztal márványbetéttel, prémium irodai enteriőrhöz.</div>
+                    </div>
+                </div>
+                <div class="gallery-card">
+                    <img src="images/furnit_ref4.png" alt="Bútor referencia 4" class="gallery-img-hinta">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Kültéri Hinta</div>
+                        <div class="gallery-overlay-text">Egyedi tervezésű acél-fa kerti hinta, különleges formatervezéssel.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ========== DESIGN PAGE BODY ========== -->
+    <div class="page-body" id="page-body-design">
+        <section class="references">
+            <h2>Design Referenciák</h2>
+            <p class="section-subtitle">Válogatott enteriőr és design munkáink</p>
+            <div class="gallery-grid gallery-grid-2x2">
+                <div class="gallery-card">
+                    <img src="images/flatref1.jpg" alt="Design referencia 1">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Design Konyha</div>
+                        <div class="gallery-overlay-text">Egyedi rozsdamentes és fa kombinációjú konyhabútor, nyitott térkapcsolattal.</div>
+                    </div>
+                </div>
+                <div class="gallery-card">
+                    <img src="images/flatref2.png" alt="Design referencia 2">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Nappali és Konyha</div>
+                        <div class="gallery-overlay-text">Falburkolat és nyitott konyhasziget összehangolt, meleg enteriőrben.</div>
+                    </div>
+                </div>
+                <div class="gallery-card">
+                    <img src="images/flatref3.png" alt="Design referencia 3">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Világító Faldekoráció</div>
+                        <div class="gallery-overlay-text">Hátulról megvilágított dekorpanel, élő növényfallal kombinálva.</div>
+                    </div>
+                </div>
+                <div class="gallery-card">
+                    <img src="images/flatref4.JPG" alt="Design referencia 4">
+                    <div class="gallery-overlay">
+                        <div class="gallery-overlay-title">Minimalista Nappali</div>
+                        <div class="gallery-overlay-text">Bőr ülőgarnitúra, sheer függönyök és visszafogott világítás.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
 
     <!-- ========== CONTACT ========== -->
     <section class="contact" id="contact">
-        <h2>Kapcsolat</h2>
+        <p style="color: red; font-size: 2rem; font-weight: 700; text-align: center; margin-bottom: 2rem;">Az inboxot még ki kell alakítanom!</p>
+        <div class="contact-heading reveal">
+            <span class="contact-heading-ghost" aria-hidden="true">Kapcsolat</span>
+            <h2>Kapcsolat</h2>
+            <p class="contact-intro">Kérdése van? Segítünk megtalálni az otthonához illő textíliákat.</p>
+            <div class="contact-divider"></div>
+        </div>
         <div class="contact-wrapper">
-            <div class="contact-info">
+            <div class="contact-info reveal">
                 <div class="contact-item">
                     <h3>Email</h3>
                     <p><a href="mailto:imrereicher@t-email.hu">imrereicher@t-email.hu</a></p>
@@ -1030,23 +1426,33 @@
                     <p>9700, Szombathely, Kenderesi u. 3/C</p>
                 </div>
             </div>
-            <form class="contact-form">
-                <div class="form-group">
-                    <label for="name">Név</label>
-                    <input type="text" id="name" name="name" required>
-                </div>
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required>
-                </div>
-                <div class="form-group">
-                    <label for="message">Üzenet</label>
-                    <textarea id="message" name="message" required></textarea>
-                </div>
-                <button type="submit" class="form-submit">Küldés</button>
-            </form>
+            <div class="contact-form-wrap reveal">
+                <p class="contact-form-kicker">Írjon nekünk</p>
+                <form class="contact-form">
+                    <div class="form-group">
+                        <label for="name">Név</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Üzenet</label>
+                        <textarea id="message" name="message" required></textarea>
+                    </div>
+                    <button type="submit" class="form-submit">Küldés</button>
+                </form>
+            </div>
         </div>
     </section>
+
+    <!-- ========== BACK TO TOP ========== -->
+    <button id="back-to-top" aria-label="Vissza a tetejére">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="transform: translate(-0.5px, -1px);">
+            <polyline points="4 16 12 8 20 16"></polyline>
+        </svg>
+    </button>
 
     <!-- ========== FOOTER ========== -->
     <footer>
@@ -1064,6 +1470,13 @@
         const tabSlider = document.querySelector('.tab-slider');
         const tabContents = document.querySelectorAll('.tab-content');
         const swapWord = document.getElementById('hero-swapword');
+        const categoriesSection = document.getElementById('categories');
+        const heroBg = document.querySelector('.hero-bg');
+        const heroOverlay = document.querySelector('.hero-overlay');
+        const heroDotsLogo = document.querySelector('.hero-dots-logo');
+        const heroDotsText = document.querySelector('.hero-dots-text');
+        const heroGlowLogo = document.querySelector('.hero-glow-logo');
+        const heroGlowText = document.querySelector('.hero-glow-text');
 
         const wordMap = {
             garments:  'Textíliák',
@@ -1071,13 +1484,57 @@
             design:    'Megoldások'
         };
 
+        const heroImageMap = {
+            garments:  "url('images/hero-bg.jpg')",
+            furniture: "url('images/IMG_4344.JPG')",
+            design:    "url('images/C1 - 27.png')"
+        };
+
+        const pageBodyDefault = document.getElementById('page-body-default');
+        const pageBodyFurniture = document.getElementById('page-body-furniture');
+        const pageBodyDesign = document.getElementById('page-body-design');
+        const pageBodies = [pageBodyDefault, pageBodyFurniture, pageBodyDesign];
+        const pageBodyMap = {
+            garments:  pageBodyDefault,
+            furniture: pageBodyFurniture,
+            design:    pageBodyDesign
+        };
+
+        const SCROLL_UNIT = 500;
+        let hasAutoScrolled = false;
+
         tabItems.forEach((item, index) => {
             item.addEventListener('click', () => {
                 tabItems.forEach(t => t.classList.remove('active'));
                 tabContents.forEach(c => c.classList.remove('active'));
                 item.classList.add('active');
+                tabSlider.classList.add('visible');
                 tabSlider.style.transform = `translateX(${index * 100}%)`;
+                heroBg.classList.add('zoomed');
+                heroOverlay.classList.add('cleared');
+                heroDotsLogo.classList.add('visible');
+                heroDotsText.classList.add('visible');
+                heroGlowLogo.classList.add('visible');
+                heroGlowText.classList.add('visible');
                 document.getElementById('tab-' + item.dataset.tab).classList.add('active');
+
+                const targetPageBody = pageBodyMap[item.dataset.tab];
+                pageBodies.forEach(pb => pb.classList.toggle('active', pb === targetPageBody));
+
+                const newImage = heroImageMap[item.dataset.tab];
+                if (heroBg.style.backgroundImage !== newImage) {
+                    heroBg.style.opacity = '0';
+                    setTimeout(() => {
+                        heroBg.style.backgroundImage = newImage;
+                        heroBg.style.opacity = '1';
+                    }, 300);
+                }
+
+                const alreadyVisible = categoriesSection.getBoundingClientRect().top < window.innerHeight * 0.6;
+                if (!hasAutoScrolled && !alreadyVisible) {
+                    window.scrollBy({ top: SCROLL_UNIT, behavior: 'auto' });
+                }
+                hasAutoScrolled = true;
 
                 const newWord = wordMap[item.dataset.tab];
                 swapWord.classList.remove('in');
@@ -1089,6 +1546,21 @@
                 }, 220);
             });
         });
+
+        document.getElementById('back-to-top').addEventListener('click', () => {
+            window.scrollTo(0, 0);
+        });
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.2 });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
     </script>
 </body>
 </html>
