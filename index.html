@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Perfect House Garments — Prémium Textíliák</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     
     <style>
         * {
@@ -13,12 +13,16 @@
             box-sizing: border-box;
         }
 
+        :root {
+            /* Height of the sticky header; the hero tucks under it by this much. */
+            --nav-h: 77px;
+        }
+
         html {
             scroll-behavior: smooth;
             margin: 0;
             padding: 0;
             width: 100%;
-            overflow-x: hidden;
         }
 
         body {
@@ -30,7 +34,6 @@
             margin: 0;
             padding: 0;
             width: 100%;
-            overflow-x: hidden;
         }
 
         a {
@@ -43,21 +46,35 @@
         }
 
         /* ========== TOP NAVIGATION ========== */
+        /* Fixed rather than sticky: the header changes height between the two
+           states, and taking it out of flow means that never reflows the page. */
         nav {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            padding: 2rem 3rem;
+            padding: 1.5rem 3rem;
             background: rgba(139, 99, 71, 0.95);
             border-bottom: 1px solid #4A2C14;
-            position: sticky;
+            transition: padding 600ms ease, background 600ms ease, border-color 600ms ease;
+            position: fixed;
             top: 0;
             z-index: 10;
             color: #F5F0EA;
-            width: 100%;
             left: 0;
             right: 0;
             margin: 0;
+        }
+
+        /* Taller while the brand is being introduced, compact once a category
+           is chosen and the content becomes the focus. */
+        body.site-explored nav {
+            padding: 1rem 3rem;
+        }
+
+        /* Anchor jumps must clear the fixed header. */
+        #categories,
+        #contact {
+            scroll-margin-top: calc(var(--nav-h) + 1rem);
         }
 
         .nav-placeholder {
@@ -70,7 +87,13 @@
 
         .nav-placeholder img {
             flex-shrink: 0;
-            transition: transform 0.35s ease;
+            height: 60px;
+            width: auto;
+            transition: transform 0.35s ease, height 600ms ease;
+        }
+
+        body.site-explored .nav-placeholder img {
+            height: 44px;
         }
 
         .nav-placeholder:hover img {
@@ -134,6 +157,39 @@
             color: #F5F0EA;
         }
 
+        .lang-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .lang-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(245, 240, 234, 0.5);
+            cursor: pointer;
+            transition: color 0.25s ease;
+        }
+
+        .lang-btn:hover {
+            color: #F5F0EA;
+        }
+
+        .lang-btn.active {
+            color: #F5F0EA;
+            font-weight: 700;
+        }
+
+        .nav-contact .lang-sep {
+            font-size: 0.8rem;
+            color: rgba(245, 240, 234, 0.35);
+        }
+
         @keyframes slideOutDown {
             from { opacity: 1; transform: translateY(0); }
             to   { opacity: 0; transform: translateY(18px); }
@@ -157,15 +213,19 @@
         }
 
         /* ========== HERO SECTION ========== */
+        /* Two states: default = brand introduction, .explored = category reveal.
+           Every hero transition below is driven by the .explored class on .hero. */
         .hero {
-            width: 100vw;
-            min-height: calc(95vh + 88px);
-            margin-top: -88px;
-            margin-left: -50vw;
-            margin-right: -50vw;
+            --hero-logo-w: 720px;
+            /* How far the headline rises when it takes over the composition. */
+            --hero-text-lift: 80px;
+            --hero-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+            /* .hero is a direct child of <body>, so it is already full width.
+               The old 100vw / -50vw full-bleed trick overflowed by the scrollbar
+               width, which forced overflow-x: hidden and broke the sticky nav. */
+            width: 100%;
+            min-height: calc(95vh + var(--nav-h));
             position: relative;
-            left: 50%;
-            right: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -179,23 +239,67 @@
             background-size: cover;
             background-position: center top;
             background-repeat: no-repeat;
-            transform: scale(1);
-            transition: transform 0.8s ease, opacity 0.4s ease;
+            /* slight over-scale keeps the blurred layer's soft edges off screen */
+            transform: scale(1.02);
+            transition: transform 900ms var(--hero-ease),
+                        opacity 0.4s ease;
+            will-change: transform;
         }
 
-        .hero-bg.zoomed {
-            transform: scale(1.08);
+        .hero.explored .hero-bg {
+            transform: scale(1.1);
+        }
+
+        /* The muted look is a pre-blurred copy that is rasterised once and then
+           only cross-faded. Animating filter: blur() directly would re-render the
+           whole viewport every frame. It rides inside .hero-bg, so it inherits the
+           scale for free and stays perfectly registered with the sharp image. */
+        .hero-bg-blur {
+            position: absolute;
+            inset: 0;
+            background: inherit;
+            filter: blur(6px) saturate(0.88) contrast(0.94);
+            opacity: 1;
+            transition: opacity 900ms var(--hero-ease);
+            will-change: opacity;
+        }
+
+        .hero.explored .hero-bg-blur {
+            opacity: 0;
         }
 
         .hero-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(245, 240, 234, 0.85);
-            transition: background 0.6s ease;
+            background: #F5F0EA;
+            opacity: 0.85;
+            transition: opacity 900ms var(--hero-ease);
+            will-change: opacity;
         }
 
-        .hero-overlay.cleared {
-            background: rgba(245, 240, 234, 0.05);
+        .hero.explored .hero-overlay {
+            opacity: 0.05;
+        }
+
+        /* Directional scrim: anchors the headline in the left third and fades to
+           nothing before it reaches the furniture on the right. */
+        .hero-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(100deg,
+                rgba(12, 9, 7, 0.62) 0%,
+                rgba(12, 9, 7, 0.45) 22%,
+                rgba(12, 9, 7, 0.22) 42%,
+                rgba(12, 9, 7, 0.06) 58%,
+                rgba(12, 9, 7, 0) 74%);
+            opacity: 0;
+            transition: opacity 900ms var(--hero-ease);
+            pointer-events: none;
+            will-change: opacity;
+        }
+
+        .hero.explored .hero-scrim {
+            opacity: 1;
         }
 
         .hero-content {
@@ -208,6 +312,15 @@
             width: 100%;
             max-width: 1400px;
             margin: 0 auto;
+        }
+
+        /* Dormant: superseded by .hero-scrim. Kept for reference, but display:none
+           so the blend-mode layers below cost nothing during the transition. */
+        .hero-glow-logo,
+        .hero-glow-text,
+        .hero-dots-logo,
+        .hero-dots-text {
+            display: none;
         }
 
         .hero-glow-logo,
@@ -259,6 +372,18 @@
         .hero-logo-wrap {
             position: relative;
             flex-shrink: 0;
+            transition: opacity 600ms ease,
+                        transform 900ms var(--hero-ease);
+            will-change: opacity, transform;
+        }
+
+        /* The logo dissolves in place while the headline glides left across it
+           (see .hero-text-wrap). Both are opacity/transform only, so neither
+           triggers layout while the transition runs. */
+        .hero.explored .hero-logo-wrap {
+            opacity: 0;
+            transform: scale(0.97);
+            pointer-events: none;
         }
 
         .hero-logo-wrap::before {
@@ -275,7 +400,7 @@
 
         .hero-logo {
             position: relative;
-            width: 720px;
+            width: var(--hero-logo-w);
             display: block;
         }
 
@@ -283,6 +408,15 @@
             position: relative;
             padding: 3rem 4rem;
             margin: 200px -4rem 0;
+            transition: transform 900ms var(--hero-ease);
+            will-change: transform;
+        }
+
+        /* Slides left into the vacated logo space and rides higher, since the
+           category block is taller and must stay clear of the selector below.
+           One transform instead of two animated margins. */
+        .hero.explored .hero-text-wrap {
+            transform: translate(calc(-1 * var(--hero-logo-w)), calc(-1 * var(--hero-text-lift)));
         }
 
         .hero h1 {
@@ -296,6 +430,58 @@
             margin: 0;
             line-height: 1.2;
             text-shadow: 0px 3px 8px rgba(0, 0, 0, 0.25);
+            transition: font-size 900ms var(--hero-ease),
+                        color 700ms ease,
+                        letter-spacing 900ms var(--hero-ease),
+                        text-shadow 700ms ease;
+        }
+
+        /* Category state: the headline becomes the dominant typographic element. */
+        .hero.explored h1 {
+            font-size: clamp(3.4rem, 5.6vw, 5.4rem);
+            letter-spacing: 0.12em;
+            color: #F5F0EA;
+            text-shadow: 0 4px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        .hero-line {
+            display: block;
+        }
+
+        /* The framing lines fade out and collapse their own line box (unitless
+           line-height means font-size 0 leaves no leftover space). */
+        .hero-line-intro {
+            transition: opacity 450ms ease,
+                        font-size 900ms var(--hero-ease);
+        }
+
+        .hero.explored .hero-line-intro {
+            opacity: 0;
+            font-size: 0;
+        }
+
+        .hero-line-main {
+            white-space: nowrap;
+        }
+
+        .hero .hero-subline {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            font-size: clamp(1.2rem, 1.55vw, 1.55rem);
+            letter-spacing: 0.1em;
+            line-height: 1.6;
+            color: rgba(245, 240, 234, 0.92);
+            max-width: 34rem;
+            margin: 1.75rem 0 0;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 600ms ease, transform 600ms var(--hero-ease);
+        }
+
+        .hero.explored .hero-subline {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 260ms;
         }
 
         .hero p {
@@ -404,8 +590,10 @@
             width: 90%;
             max-width: 720px;
             border: 1px solid #D8D3CB;
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(6px);
+            /* No backdrop-filter here: it would re-blur this region on every
+               frame of the hero transition running behind it, for almost no
+               visible gain at 88% opacity. */
+            background: rgba(255, 255, 255, 0.92);
             box-shadow: 0 3px 20px rgba(26, 20, 16, 0.18);
             overflow: hidden;
         }
@@ -418,8 +606,40 @@
             height: 100%;
             background: #9A6B49;
             opacity: 0;
-            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.35s ease,
+                        background 600ms ease;
             z-index: 0;
+        }
+
+        /* ========== CATEGORY THEMES ==========
+           Applied to <body> on selection: each category owns the page header
+           and its active navigation button. Text stays light throughout. */
+        body.theme-garments nav {
+            background: #6B5D4F;
+            border-bottom-color: #4A3F35;
+        }
+
+        body.theme-garments .tab-slider {
+            background: #A0826D;
+        }
+
+        body.theme-furniture nav {
+            background: #0D0D0D;
+            border-bottom-color: #000000;
+        }
+
+        body.theme-furniture .tab-slider {
+            background: #1A1A1A;
+        }
+
+        body.theme-design nav {
+            background: #2F5278;
+            border-bottom-color: #1F3A57;
+        }
+
+        body.theme-design .tab-slider {
+            background: #4A7BA7;
         }
 
         .tab-slider.visible {
@@ -586,22 +806,33 @@
             padding: 0 3rem;
         }
 
-        .curtain-row {
-            display: flex;
-            min-height: 400px;
+        /* Categories sit side by side as columns, each flowing top to bottom.
+           The 1px gap over a tinted container background draws the dividers, so
+           they stay correct however the grid wraps at smaller widths. */
+        .curtain-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: #A89880;
             border-top: 1px solid #A89880;
-        }
-
-        .curtain-row:last-child {
             border-bottom: 1px solid #A89880;
         }
 
+        .curtain-row {
+            display: flex;
+            flex-direction: column;
+            background: #F5F0EA;
+        }
+
         .curtain-visual {
-            flex: 0 0 60%;
+            /* In a column flex, a percentage basis would resolve against the
+               column's own height, so the band gets an explicit height instead. */
+            flex: none;
+            height: 420px;
             position: relative;
             display: flex;
             align-items: flex-end;
-            padding: 2.5rem 3rem;
+            padding: 2rem;
             background-size: cover;
             background-position: center;
             overflow: hidden;
@@ -611,49 +842,105 @@
             content: '';
             position: absolute;
             inset: 0;
+            z-index: 1;
             background: linear-gradient(to top, rgba(0,0,0,0.35) 0%, transparent 55%);
+        }
+
+        /* Slideshow variant of the band: the slides stack under the same scrim
+           the single-photo cards use, so the label reads identically on both. */
+        .curtain-slide {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 900ms ease;
+        }
+
+        .curtain-slide.active {
+            opacity: 1;
+        }
+
+        .curtain-dots {
+            position: absolute;
+            z-index: 2;
+            right: 2rem;
+            bottom: 2rem;
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .curtain-dots button {
+            width: 9px;
+            height: 9px;
+            padding: 0;
+            border: 1px solid rgba(245, 240, 234, 0.9);
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            transition: background 300ms ease, transform 300ms ease;
+        }
+
+        .curtain-dots button:hover {
+            transform: scale(1.25);
+        }
+
+        .curtain-dots button.active {
+            background: #F5F0EA;
+        }
+
+        /* TEMPORARY: layout preview stand-ins. Mid-grey on purpose, so the light
+           category labels sit at the same contrast they will over real photos.
+           To use a real photo, drop .is-placeholder and add the inline
+           style="background-image: url('images/…');" like the gallery rows do. */
+        .curtain-visual.is-placeholder {
+            background-color: #9A958D;
+            background-image: repeating-linear-gradient(45deg,
+                rgba(255, 255, 255, 0.10) 0 14px,
+                rgba(255, 255, 255, 0) 14px 28px);
+        }
+
+        .curtain-visual.is-placeholder::after {
+            content: 'KÉP HELYE';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            color: rgba(245, 240, 234, 0.8);
         }
 
         .curtain-visual-label {
             position: relative;
-            z-index: 1;
+            z-index: 2;
             font-family: 'Roboto', sans-serif;
             font-weight: 700;
-            font-size: 3.5rem;
-            letter-spacing: 0.18em;
+            /* Scales with the column, which is roughly a quarter of the page. */
+            font-size: clamp(1.5rem, 2vw, 2.3rem);
+            letter-spacing: 0.12em;
             text-transform: uppercase;
-            line-height: 1;
+            line-height: 1.1;
         }
 
         .curtain-info {
-            flex: 0 0 40%;
-            border-left: 1px solid #A89880;
+            /* Grows to fill the column so every card's text block lines up. */
+            flex: 1;
+            border-top: 1px solid #A89880;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            padding: 3.5rem 4rem;
-        }
-
-        .curtain-info h3 {
-            font-family: 'Roboto', sans-serif;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            font-size: 1.4rem;
-            color: #1A1410;
-            margin-bottom: 1.25rem;
+            padding: 2.5rem 2rem 3rem;
         }
 
         .curtain-info p {
             font-family: 'Roboto', sans-serif;
             font-weight: 300;
             color: #7C6E62;
-            font-size: 1rem;
+            font-size: 1.08rem;
             line-height: 1.8;
-        }
-
-        .curtain-info-item:not(:last-child) {
-            margin-bottom: 2.5rem;
         }
 
         .brands {
@@ -791,6 +1078,154 @@
         .gallery-card:hover .gallery-overlay-text {
             opacity: 1;
             transform: translateY(0);
+        }
+
+        /* Appears with the overlay; opens the reference's own photo set. */
+        .gallery-expand {
+            position: absolute;
+            top: 0.9rem;
+            right: 0.9rem;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(245, 240, 234, 0.55);
+            background: rgba(0, 0, 0, 0.35);
+            color: #F5F0EA;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: opacity 0.35s ease, transform 0.35s ease, background 0.25s ease;
+        }
+
+        .gallery-expand svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .gallery-card:hover .gallery-expand {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .gallery-expand:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        /* ========== REFERENCE LIGHTBOX ========== */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.25rem;
+            background: rgba(12, 9, 7, 0.92);
+            opacity: 0;
+            transition: opacity 300ms ease;
+        }
+
+        /* display:flex above would otherwise beat the UA's [hidden] rule. */
+        .lightbox[hidden] {
+            display: none;
+        }
+
+        .lightbox.open {
+            opacity: 1;
+        }
+
+        /* The frame the photo is fitted into: 80% of the viewport, as asked. */
+        .lightbox-stage {
+            position: relative;
+            width: 80vw;
+            height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-stage img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .lightbox-close,
+        .lightbox-nav {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(245, 240, 234, 0.35);
+            background: rgba(0, 0, 0, 0.45);
+            color: #F5F0EA;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 300;
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+
+        .lightbox-close:hover,
+        .lightbox-nav:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .lightbox-close {
+            top: 2rem;
+            right: 2.5rem;
+            width: 44px;
+            height: 44px;
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+
+        .lightbox-nav {
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 64px;
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .lightbox-nav.prev { left: -1.5rem; }
+        .lightbox-nav.next { right: -1.5rem; }
+
+        .lightbox-dots {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .lightbox-dots button {
+            width: 9px;
+            height: 9px;
+            padding: 0;
+            border: 1px solid rgba(245, 240, 234, 0.9);
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            transition: background 300ms ease;
+        }
+
+        .lightbox-dots button.active {
+            background: #F5F0EA;
+        }
+
+        /* A single photo needs neither arrows nor dots. */
+        .lightbox.single .lightbox-nav,
+        .lightbox.single .lightbox-dots {
+            display: none;
         }
 
         /* ========== ABOUT SECTION ========== */
@@ -1081,12 +1516,88 @@
         }
 
         /* ========== RESPONSIVE DESIGN ========== */
+        /* Below 1100px the logo/headline row no longer fits side by side, so the
+           hero stacks and the logo collapses vertically instead of horizontally. */
+        @media (max-width: 1100px) {
+            .hero {
+                --hero-logo-w: min(440px, 76vw);
+            }
+
+            .hero-content {
+                flex-direction: column;
+                align-items: center;
+                gap: 2rem;
+                padding: 5rem 2rem;
+            }
+
+            .hero-logo-wrap {
+                max-height: 60vh;
+                overflow: hidden;
+                transition: opacity 600ms ease,
+                            transform 900ms var(--hero-ease),
+                            max-height 900ms var(--hero-ease),
+                            margin-bottom 900ms var(--hero-ease);
+            }
+
+            .hero.explored .hero-logo-wrap {
+                margin-bottom: -2rem;
+                max-height: 0;
+            }
+
+            /* Stacked layout: the headline is already centred, so it must not
+               take the desktop slide into the logo's old column. */
+            .hero-text-wrap,
+            .hero.explored .hero-text-wrap {
+                margin: 0;
+                padding: 1.5rem 2rem;
+                text-align: center;
+                transform: none;
+            }
+
+            .hero .hero-subline {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            /* Longer category words (LAKBERENDEZÉS) must not overflow the
+               narrower stacked layout, so the headline scales with the viewport. */
+            .hero.explored h1 {
+                font-size: clamp(1.9rem, 7.4vw, 3.4rem);
+                letter-spacing: 0.08em;
+            }
+
+            .hero-line-main {
+                white-space: normal;
+            }
+
+            .hero-scrim {
+                background: linear-gradient(to bottom,
+                    rgba(12, 9, 7, 0.5) 0%,
+                    rgba(12, 9, 7, 0.35) 45%,
+                    rgba(12, 9, 7, 0.55) 100%);
+            }
+
+            /* Four columns get too narrow to read here; pair them up instead. */
+            .curtain-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
         @media (max-width: 768px) {
-            nav {
+            /* The stacked header is far too tall to float over the hero, so here
+               it stays in flow and sticks instead of overlaying. */
+            nav,
+            body.site-explored nav {
+                position: sticky;
                 flex-direction: column;
                 align-items: center;
                 gap: 1rem;
                 padding: 1.5rem 1.5rem;
+            }
+
+            .nav-placeholder img,
+            body.site-explored .nav-placeholder img {
+                height: 44px;
             }
 
             .nav-contact {
@@ -1114,6 +1625,28 @@
 
             section h2 {
                 font-size: 2.3rem;
+            }
+
+            .curtain-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .curtain-visual {
+                height: 300px;
+            }
+
+            /* Arrows move inside the frame; there is no room beside it here. */
+            .lightbox-stage {
+                width: 92vw;
+                height: 72vh;
+            }
+
+            .lightbox-nav.prev { left: 0; }
+            .lightbox-nav.next { right: 0; }
+
+            .lightbox-close {
+                top: 1rem;
+                right: 0;
             }
 
             .categories-grid,
@@ -1176,19 +1709,25 @@
     <!-- ========== TOP NAVIGATION ========== -->
     <nav>
         <div class="nav-placeholder">
-            <img src="images/colorway1.png" alt="Colorway" style="height: 60px; width: auto; display: block;">
-            <span class="nav-about">About Us</span>
+            <img src="images/colorway1.png" alt="Colorway">
+            <span class="nav-about" data-i18n="navAbout">Rólunk</span>
         </div>
         <div class="nav-main-brand">Perfect House Enterieur</div>
         <div class="nav-contact">
-            <a href="#contact">Contact</a>
+            <div class="lang-toggle">
+                <button type="button" class="lang-btn active" data-lang="hu">HU</button>
+                <span class="lang-sep">/</span>
+                <button type="button" class="lang-btn" data-lang="en">EN</button>
+            </div>
+            <a href="#contact" data-i18n="navContact">Kapcsolat</a>
         </div>
     </nav>
 
     <!-- ========== HERO SECTION ========== -->
     <section class="hero">
-        <div class="hero-bg"></div>
+        <div class="hero-bg"><div class="hero-bg-blur"></div></div>
         <div class="hero-overlay"></div>
+        <div class="hero-scrim"></div>
         <div class="hero-content">
             <div class="hero-logo-wrap">
                 <div class="hero-glow-logo"></div>
@@ -1198,14 +1737,19 @@
             <div class="hero-text-wrap">
                 <div class="hero-glow-text"></div>
                 <div class="hero-dots-text"></div>
-                <h1>Prémium<br><span id="hero-swapword">Textíliák</span><br>Otthonába</h1>
+                <h1>
+                    <span class="hero-line hero-line-intro" data-i18n="heroLine1">Prémium</span>
+                    <span class="hero-line hero-line-main" id="hero-swapword">Textíliák</span>
+                    <span class="hero-line hero-line-intro" data-i18n="heroLine3">Otthonába</span>
+                </h1>
+                <p class="hero-subline" id="hero-subline"></p>
             </div>
         </div>
         <div class="tab-selector">
             <div class="tab-slider"></div>
-            <div class="tab-item" data-tab="garments"><span class="tab-item-label">Garments</span></div>
-            <div class="tab-item" data-tab="furniture"><span class="tab-item-label">Furniture</span></div>
-            <div class="tab-item" data-tab="design"><span class="tab-item-label">Design</span></div>
+            <div class="tab-item" data-tab="garments"><span class="tab-item-label" data-i18n="tabGarments">Függönyök</span></div>
+            <div class="tab-item" data-tab="furniture"><span class="tab-item-label" data-i18n="tabFurniture">Bútortervezés</span></div>
+            <div class="tab-item" data-tab="design"><span class="tab-item-label" data-i18n="tabDesign">Lakberendezés</span></div>
         </div>
     </section>
 
@@ -1226,94 +1770,106 @@
     <div class="page-body active" id="page-body-default">
         <!-- ========== GALLERY SECTION ========== -->
         <section class="references">
-            <h2>Referenciák</h2>
-            <p class="section-subtitle">Válogatott textil és enteriőr fotóink</p>
+            <h2 data-i18n="refTitle">Referenciák</h2>
+            <p class="section-subtitle" data-i18n="refSubtitle">Válogatott textil és enteriőr fotóink</p>
             <div class="gallery-grid">
-                <div class="gallery-card">
-                    <img src="images/IMG_5502.JPG" alt="Referenciamunka 4">
+                <div class="gallery-card" data-ref="1.1">
+                    <img src="images/references/1.1/1.JPG" alt="Referenciamunka 4">
                     <div class="gallery-overlay">
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
                         <div class="gallery-overlay-title">Blackout + Sheers</div>
-                        <div class="gallery-overlay-text">Krém-szürke rétegezés, elegáns és világos összeállítás.</div>
+                        <div class="gallery-overlay-text" data-i18n="g1Text">Krém-szürke rétegezés, elegáns és világos összeállítás.</div>
                     </div>
                 </div>
-                <div class="gallery-card">
-                    <img src="images/IMG_1187.jpeg" alt="Referenciamunka 2">
+                <div class="gallery-card" data-ref="1.2">
+                    <img src="images/references/1.2/1.jpeg" alt="Referenciamunka 2">
                     <div class="gallery-overlay">
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
                         <div class="gallery-overlay-title">Dim-out + Sheers</div>
-                        <div class="gallery-overlay-text">Kétréteges megoldás, meleg fényszűréssel és mélységgel.</div>
+                        <div class="gallery-overlay-text" data-i18n="g2Text">Kétréteges megoldás, meleg fényszűréssel és mélységgel.</div>
                     </div>
                 </div>
-                <div class="gallery-card">
-                    <img src="images/IMG_1186.jpeg" alt="Referenciamunka 1">
+                <div class="gallery-card" data-ref="1.3">
+                    <img src="images/references/1.3/1.jpeg" alt="Referenciamunka 1">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Fényáteresztő</div>
-                        <div class="gallery-overlay-text">Len hatású, áttetsző anyag, természetes fénybeengedéssel.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="sheer">Fényáteresztő</div>
+                        <div class="gallery-overlay-text" data-i18n="g3Text">Len hatású, áttetsző anyag, természetes fénybeengedéssel.</div>
                     </div>
                 </div>
-                <div class="gallery-card">
-                    <img src="images/pillows.png" alt="Díszpárna">
+                <div class="gallery-card" data-ref="1.4">
+                    <img src="images/references/1.4/1.png" alt="Díszpárna">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Díszpárna</div>
-                        <div class="gallery-overlay-text">Prémium bársony huzatok, egyedi díszpárna készítéssel.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="g4Title">Díszpárna</div>
+                        <div class="gallery-overlay-text" data-i18n="g4Text">Prémium bársony huzatok, egyedi díszpárna készítéssel.</div>
                     </div>
                 </div>
             </div>
         </section>
 
         <section class="curtain-types">
-            <h2>Kínálat - típus szerint</h2>
+            <h2 data-i18n="ctTitle">Kínálat - típus szerint</h2>
 
+            <div class="curtain-grid">
             <div class="curtain-row">
                 <div class="curtain-visual" style="background-image: url('images/fenyatereszto.png');">
-                    <span class="curtain-visual-label" style="color: #F5F0EA;">Fényáteresztő</span>
+                    <span class="curtain-visual-label" style="color: #F5F0EA;" data-i18n="decor">Dekor + Fényáteresztő</span>
                 </div>
                 <div class="curtain-info">
-                    <h3>Fényáteresztő</h3>
-                    <p>Át engedi a természetes fényt, könnyű és légies hatást kelt. Fehér és színes változatokban, spanyol textilből.</p>
+                    <p data-i18n="ctDecorText">A fényáteresztő szövése világos tereket teremt a privátszféra feláldozása nélkül. A dekor függöny véd a hőtől és a hidegtől, kiszűri az UV-sugárzást és megakadályozza a belátást — teljesen behúzható kivitelben vagy dekorsávként is.</p>
                 </div>
             </div>
 
             <div class="curtain-row">
                 <div class="curtain-visual" style="background-image: url('images/dimout.jpg');">
-                    <span class="curtain-visual-label" style="color: #F5F0EA;">Dekor</span>
+                    <span class="curtain-visual-label" style="color: #F5F0EA;">Dimout</span>
                 </div>
                 <div class="curtain-info">
-                    <h3>Dekor</h3>
-                    <p>Kiegészítő dekorációs elemek és stílusdarabok, amelyek egyedivé teszik az enteriőrt. Válogatott díszek és textilkiegészítők prémium otthonokhoz.</p>
+                    <p data-i18n="ctDimText">Kétrétegű fényszűrő kivitel, amely hőszigetel és véd az UV-sugárzástól. A fény 60–90%-át szűri ki.</p>
                 </div>
             </div>
 
             <div class="curtain-row">
                 <div class="curtain-visual" style="background-image: url('images/blackout.png');">
-                    <span class="curtain-visual-label" style="color: #F5F0EA;">Dim-/Blackout</span>
+                    <span class="curtain-visual-label" style="color: #F5F0EA;">Blackout</span>
                 </div>
                 <div class="curtain-info">
-                    <div class="curtain-info-item">
-                        <h3>Dim-out</h3>
-                        <p>Részlegesen szűri a fényt (90%), védelmet nyújt a közvetlen napsugárzás ellen, de nem sötétít teljesen.</p>
-                    </div>
-                    <div class="curtain-info-item">
-                        <h3>Blackout</h3>
-                        <p>Teljes sötétítés (100%), ideális hálószobába vagy médiaszobába.</p>
-                    </div>
+                    <p data-i18n="ctBlackoutText">Nappal is teljes sötétséget biztosít.</p>
                 </div>
             </div>
 
             <div class="curtain-row">
-                <div class="curtain-visual" style="background-image: url('images/textileusage.png');">
-                    <span class="curtain-visual-label" style="color: #F5F0EA;">Kiegészítők</span>
+                <div class="curtain-visual" id="textile-slider">
+                    <div class="curtain-slide active" style="background-image: url('images/butorslider/1.png');"></div>
+                    <div class="curtain-slide" style="background-image: url('images/butorslider/2.png');"></div>
+                    <div class="curtain-slide" style="background-image: url('images/butorslider/3.png');"></div>
+                    <span class="curtain-visual-label" style="color: #F5F0EA;" data-i18n="accessories">Lakástextil</span>
+                    <div class="curtain-dots">
+                        <button type="button" class="active" aria-label="1"></button>
+                        <button type="button" aria-label="2"></button>
+                        <button type="button" aria-label="3"></button>
+                    </div>
                 </div>
                 <div class="curtain-info">
-                    <h3>Kiegészítők</h3>
-                    <p>Díszpárnahuzat, ágytakaró, lámpaernyő és további egyedi darabok saját textíliáinkból, igény szerint elkészítve.</p>
+                    <p data-i18n="ctAccText">Prémium dekor huzatok, egyedi díszpárna készítés akár a függöny anyagából is.</p>
                 </div>
+            </div>
             </div>
         </section>
 
         <!-- ========== BRANDS ========== -->
         <section class="brands">
-            <h2>Márkáink</h2>
-            <p class="section-subtitle">Török és Spanyol prémium textíliák</p>
+            <h2 data-i18n="brandsTitle">Márkáink</h2>
+            <p class="section-subtitle" data-i18n="brandsSubtitle">Török és Spanyol prémium textíliák</p>
             <div class="brands-list">
                 <div class="brand-name">Amento</div>
                 <div class="brand-name">Rioma</div>
@@ -1329,35 +1885,47 @@
     <!-- ========== FURNITURE PAGE BODY ========== -->
     <div class="page-body" id="page-body-furniture">
         <section class="references">
-            <h2>Bútor Referenciák</h2>
-            <p class="section-subtitle">Válogatott bútor és enteriőr munkáink</p>
+            <h2 data-i18n="furnTitle">Bútor Referenciák</h2>
+            <p class="section-subtitle" data-i18n="furnSubtitle">Válogatott bútor és enteriőr munkáink</p>
             <div class="gallery-grid">
-                <div class="gallery-card">
-                    <img src="images/furnit_ref1.jpeg" alt="Bútor referencia 1">
+                <div class="gallery-card" data-ref="2.1">
+                    <img src="images/references/2.1/1.jpeg" alt="Bútor referencia 1">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Egyedi Dohányzóasztal</div>
-                        <div class="gallery-overlay-text">Egyedi tervezésű dohányzóasztal, prémium faanyagból, meleg és elegáns nappali hangulatért.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="f1Title">Egyedi Dohányzóasztal</div>
+                        <div class="gallery-overlay-text" data-i18n="f1Text">Egyedi tervezésű dohányzóasztal, prémium faanyagból, meleg és elegáns nappali hangulatért.</div>
                     </div>
                 </div>
-                <div class="gallery-card">
-                    <img src="images/furnit_ref2.jpg" alt="Bútor referencia 2">
+                <div class="gallery-card" data-ref="2.2">
+                    <img src="images/references/2.2/1.jpg" alt="Bútor referencia 2">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Konyhapult és Bárszék</div>
-                        <div class="gallery-overlay-text">Márvány konyhasziget egyedi tervezésű bárszékkel és világítással.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="f2Title">Konyhapult és Bárszék</div>
+                        <div class="gallery-overlay-text" data-i18n="f2Text">Márvány konyhasziget egyedi tervezésű bárszékkel és világítással.</div>
                     </div>
                 </div>
-                <div class="gallery-card">
-                    <img src="images/furnit_ref3.JPG" alt="Bútor referencia 3">
+                <div class="gallery-card" data-ref="2.3">
+                    <img src="images/references/2.3/1.JPG" alt="Bútor referencia 3">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Egyedi Íróasztal</div>
-                        <div class="gallery-overlay-text">Fa íróasztal márványbetéttel, prémium irodai enteriőrhöz.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="f3Title">Egyedi Íróasztal</div>
+                        <div class="gallery-overlay-text" data-i18n="f3Text">Fa íróasztal márványbetéttel, prémium irodai enteriőrhöz.</div>
                     </div>
                 </div>
-                <div class="gallery-card">
-                    <img src="images/furnit_ref4.png" alt="Bútor referencia 4" class="gallery-img-hinta">
+                <div class="gallery-card" data-ref="2.4">
+                    <img src="images/references/2.4/1.png" alt="Bútor referencia 4" class="gallery-img-hinta">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Kültéri Hinta</div>
-                        <div class="gallery-overlay-text">Egyedi tervezésű acél-fa kerti hinta, különleges formatervezéssel.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="f4Title">Kültéri Hinta</div>
+                        <div class="gallery-overlay-text" data-i18n="f4Text">Egyedi tervezésű acél-fa kerti hinta, különleges formatervezéssel.</div>
                     </div>
                 </div>
             </div>
@@ -1367,35 +1935,47 @@
     <!-- ========== DESIGN PAGE BODY ========== -->
     <div class="page-body" id="page-body-design">
         <section class="references">
-            <h2>Design Referenciák</h2>
-            <p class="section-subtitle">Válogatott enteriőr és design munkáink</p>
+            <h2 data-i18n="desTitle">Design Referenciák</h2>
+            <p class="section-subtitle" data-i18n="desSubtitle">Válogatott enteriőr és design munkáink</p>
             <div class="gallery-grid gallery-grid-2x2">
-                <div class="gallery-card">
-                    <img src="images/flatref1.jpg" alt="Design referencia 1">
+                <div class="gallery-card" data-ref="3.1">
+                    <img src="images/references/3.1/1.jpg" alt="Design referencia 1">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Design Konyha</div>
-                        <div class="gallery-overlay-text">Egyedi rozsdamentes és fa kombinációjú konyhabútor, nyitott térkapcsolattal.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="d1Title">Design Konyha</div>
+                        <div class="gallery-overlay-text" data-i18n="d1Text">Egyedi rozsdamentes és fa kombinációjú konyhabútor, nyitott térkapcsolattal.</div>
                     </div>
                 </div>
-                <div class="gallery-card">
-                    <img src="images/flatref2.png" alt="Design referencia 2">
+                <div class="gallery-card" data-ref="3.2">
+                    <img src="images/references/3.2/1.png" alt="Design referencia 2">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Nappali és Konyha</div>
-                        <div class="gallery-overlay-text">Falburkolat és nyitott konyhasziget összehangolt, meleg enteriőrben.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="d2Title">Nappali és Konyha</div>
+                        <div class="gallery-overlay-text" data-i18n="d2Text">Falburkolat és nyitott konyhasziget összehangolt, meleg enteriőrben.</div>
                     </div>
                 </div>
-                <div class="gallery-card">
-                    <img src="images/flatref3.png" alt="Design referencia 3">
+                <div class="gallery-card" data-ref="3.3">
+                    <img src="images/references/3.3/1.png" alt="Design referencia 3">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Világító Faldekoráció</div>
-                        <div class="gallery-overlay-text">Hátulról megvilágított dekorpanel, élő növényfallal kombinálva.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="d3Title">Világító Faldekoráció</div>
+                        <div class="gallery-overlay-text" data-i18n="d3Text">Hátulról megvilágított dekorpanel, élő növényfallal kombinálva.</div>
                     </div>
                 </div>
-                <div class="gallery-card">
-                    <img src="images/flatref4.JPG" alt="Design referencia 4">
+                <div class="gallery-card" data-ref="3.4">
+                    <img src="images/references/3.4/1.JPG" alt="Design referencia 4">
                     <div class="gallery-overlay">
-                        <div class="gallery-overlay-title">Minimalista Nappali</div>
-                        <div class="gallery-overlay-text">Bőr ülőgarnitúra, sheer függönyök és visszafogott világítás.</div>
+                        <button type="button" class="gallery-expand" aria-label="Nagyítás" data-i18n-aria="expandAria">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6"/></svg>
+                        </button>
+                        <div class="gallery-overlay-title" data-i18n="d4Title">Minimalista Nappali</div>
+                        <div class="gallery-overlay-text" data-i18n="d4Text">Bőr ülőgarnitúra, sheer függönyök és visszafogott világítás.</div>
                     </div>
                 </div>
             </div>
@@ -1404,11 +1984,10 @@
 
     <!-- ========== CONTACT ========== -->
     <section class="contact" id="contact">
-        <p style="color: red; font-size: 2rem; font-weight: 700; text-align: center; margin-bottom: 2rem;">Az inboxot még ki kell alakítanom!</p>
         <div class="contact-heading reveal">
-            <span class="contact-heading-ghost" aria-hidden="true">Kapcsolat</span>
-            <h2>Kapcsolat</h2>
-            <p class="contact-intro">Kérdése van? Segítünk megtalálni az otthonához illő textíliákat.</p>
+            <span class="contact-heading-ghost" aria-hidden="true" data-i18n="contactTitle">Kapcsolat</span>
+            <h2 data-i18n="contactTitle">Kapcsolat</h2>
+            <p class="contact-intro" data-i18n="contactIntro">Kérdése van? Segítünk megtalálni az otthonához illő textíliákat.</p>
             <div class="contact-divider"></div>
         </div>
         <div class="contact-wrapper">
@@ -1418,19 +1997,20 @@
                     <p><a href="mailto:imrereicher@t-email.hu">imrereicher@t-email.hu</a></p>
                 </div>
                 <div class="contact-item">
-                    <h3>Telefon</h3>
+                    <h3 data-i18n="contactPhone">Telefon</h3>
                     <p>+36 30 448 4583</p>
                 </div>
                 <div class="contact-item">
-                    <h3>Cím</h3>
+                    <h3 data-i18n="contactAddress">Cím</h3>
                     <p>9700, Szombathely, Kenderesi u. 3/C</p>
                 </div>
             </div>
             <div class="contact-form-wrap reveal">
-                <p class="contact-form-kicker">Írjon nekünk</p>
-                <form class="contact-form">
+                <p class="contact-form-kicker" data-i18n="formKicker">Írjon nekünk</p>
+                <form class="contact-form" name="contact" method="POST" data-netlify="true">
+                    <input type="hidden" name="form-name" value="contact" />
                     <div class="form-group">
-                        <label for="name">Név</label>
+                        <label for="name" data-i18n="formName">Név</label>
                         <input type="text" id="name" name="name" required>
                     </div>
                     <div class="form-group">
@@ -1438,17 +2018,28 @@
                         <input type="email" id="email" name="email" required>
                     </div>
                     <div class="form-group">
-                        <label for="message">Üzenet</label>
+                        <label for="message" data-i18n="formMessage">Üzenet</label>
                         <textarea id="message" name="message" required></textarea>
                     </div>
-                    <button type="submit" class="form-submit">Küldés</button>
+                    <button type="submit" class="form-submit" data-i18n="formSubmit">Küldés</button>
                 </form>
             </div>
         </div>
     </section>
 
+    <!-- ========== REFERENCE LIGHTBOX ========== -->
+    <div class="lightbox" id="ref-lightbox" role="dialog" aria-modal="true" hidden>
+        <div class="lightbox-stage">
+            <img id="lightbox-img" alt="">
+            <button type="button" class="lightbox-nav prev" aria-label="Előző kép" data-i18n-aria="prevAria">&#8249;</button>
+            <button type="button" class="lightbox-nav next" aria-label="Következő kép" data-i18n-aria="nextAria">&#8250;</button>
+            <button type="button" class="lightbox-close" aria-label="Bezárás" data-i18n-aria="closeAria">&times;</button>
+        </div>
+        <div class="lightbox-dots" id="lightbox-dots"></div>
+    </div>
+
     <!-- ========== BACK TO TOP ========== -->
-    <button id="back-to-top" aria-label="Vissza a tetejére">
+    <button id="back-to-top" aria-label="Vissza a tetejére" data-i18n-aria="backToTop">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="transform: translate(-0.5px, -1px);">
             <polyline points="4 16 12 8 20 16"></polyline>
         </svg>
@@ -1458,11 +2049,11 @@
     <footer>
         <div class="footer-content">
             <div class="footer-nav">
-                <a href="#categories">Garments</a>
+                <a href="#categories" data-i18n="tabGarments">Függönyök</a>
                 <a href="#" class="nav-parent-brand">Enterieur</a>
-                <a href="#contact">Kapcsolat</a>
+                <a href="#contact" data-i18n="navContact">Kapcsolat</a>
             </div>
-            <p>© 2025 Perfect House Enterieur — Minden jog fenntartva</p>
+            <p data-i18n="footerCopy">© 2025 Perfect House Enterieur — Minden jog fenntartva</p>
         </div>
     </footer>
     <script>
@@ -1470,19 +2061,164 @@
         const tabSlider = document.querySelector('.tab-slider');
         const tabContents = document.querySelectorAll('.tab-content');
         const swapWord = document.getElementById('hero-swapword');
+        const heroSubline = document.getElementById('hero-subline');
         const categoriesSection = document.getElementById('categories');
+        const hero = document.querySelector('.hero');
+        const heroHeadline = hero.querySelector('h1');
         const heroBg = document.querySelector('.hero-bg');
-        const heroOverlay = document.querySelector('.hero-overlay');
-        const heroDotsLogo = document.querySelector('.hero-dots-logo');
-        const heroDotsText = document.querySelector('.hero-dots-text');
-        const heroGlowLogo = document.querySelector('.hero-glow-logo');
-        const heroGlowText = document.querySelector('.hero-glow-text');
 
-        const wordMap = {
-            garments:  'Textíliák',
-            furniture: 'Bútorok',
-            design:    'Megoldások'
+        /* ========== TRANSLATIONS ========== */
+        const translations = {
+            hu: {
+                navAbout: 'Rólunk',
+                navContact: 'Kapcsolat',
+                heroLine1: 'Prémium',
+                heroLine3: 'Otthonába',
+                tabGarments: 'Függönyök',
+                tabFurniture: 'Bútortervezés',
+                tabDesign: 'Lakberendezés',
+                swapGarments: 'Textíliák',
+                swapFurniture: 'Bútorok',
+                swapDesign: 'Lakberendezés',
+                subGarments: 'Fényáteresztő, dim-out és blackout függönyök, méretre szabva.',
+                subFurniture: 'Egyedi tervezésű bútorok és kárpitozott darabok.',
+                subDesign: 'Teljes körű enteriőr tervezés és kivitelezés.',
+                refTitle: 'Referenciák',
+                refSubtitle: 'Válogatott textil és enteriőr fotóink',
+                g1Text: 'Krém-szürke rétegezés, elegáns és világos összeállítás.',
+                g2Text: 'Kétréteges megoldás, meleg fényszűréssel és mélységgel.',
+                g3Text: 'Len hatású, áttetsző anyag, természetes fénybeengedéssel.',
+                g4Title: 'Díszpárna',
+                g4Text: 'Prémium bársony huzatok, egyedi díszpárna készítéssel.',
+                ctTitle: 'Kínálat - típus szerint',
+                sheer: 'Fényáteresztő',
+                ctSheerText: 'Át engedi a természetes fényt, könnyű és légies hatást kelt. Fehér és színes változatokban, spanyol textilből.',
+                decor: 'Dekor + Fényáteresztő',
+                ctDecorText: 'A fényáteresztő szövése világos tereket teremt a privátszféra feláldozása nélkül. A dekor függöny véd a hőtől és a hidegtől, kiszűri az UV-sugárzást és megakadályozza a belátást — teljesen behúzható kivitelben vagy dekorsávként is.',
+                ctDimText: 'Kétrétegű fényszűrő kivitel, amely hőszigetel és véd az UV-sugárzástól. A fény 60–90%-át szűri ki.',
+                ctBlackoutText: 'Nappal is teljes sötétséget biztosít.',
+                accessories: 'Lakástextil',
+                ctAccText: 'Prémium dekor huzatok, egyedi díszpárna készítés akár a függöny anyagából is.',
+                brandsTitle: 'Márkáink',
+                brandsSubtitle: 'Török és Spanyol prémium textíliák',
+                furnTitle: 'Bútor Referenciák',
+                furnSubtitle: 'Válogatott bútor és enteriőr munkáink',
+                f1Title: 'Egyedi Dohányzóasztal',
+                f1Text: 'Egyedi tervezésű dohányzóasztal, prémium faanyagból, meleg és elegáns nappali hangulatért.',
+                f2Title: 'Konyhapult és Bárszék',
+                f2Text: 'Márvány konyhasziget egyedi tervezésű bárszékkel és világítással.',
+                f3Title: 'Egyedi Íróasztal',
+                f3Text: 'Fa íróasztal márványbetéttel, prémium irodai enteriőrhöz.',
+                f4Title: 'Kültéri Hinta',
+                f4Text: 'Egyedi tervezésű acél-fa kerti hinta, különleges formatervezéssel.',
+                desTitle: 'Design Referenciák',
+                desSubtitle: 'Válogatott enteriőr és design munkáink',
+                d1Title: 'Design Konyha',
+                d1Text: 'Egyedi rozsdamentes és fa kombinációjú konyhabútor, nyitott térkapcsolattal.',
+                d2Title: 'Nappali és Konyha',
+                d2Text: 'Falburkolat és nyitott konyhasziget összehangolt, meleg enteriőrben.',
+                d3Title: 'Világító Faldekoráció',
+                d3Text: 'Hátulról megvilágított dekorpanel, élő növényfallal kombinálva.',
+                d4Title: 'Minimalista Nappali',
+                d4Text: 'Bőr ülőgarnitúra, sheer függönyök és visszafogott világítás.',
+                contactTitle: 'Kapcsolat',
+                contactIntro: 'Kérdése van? Segítünk megtalálni az otthonához illő textíliákat.',
+                contactPhone: 'Telefon',
+                contactAddress: 'Cím',
+                formKicker: 'Írjon nekünk',
+                formName: 'Név',
+                formMessage: 'Üzenet',
+                formSubmit: 'Küldés',
+                footerCopy: '© 2025 Perfect House Enterieur — Minden jog fenntartva',
+                backToTop: 'Vissza a tetejére',
+                expandAria: 'Nagyítás',
+                closeAria: 'Bezárás',
+                prevAria: 'Előző kép',
+                nextAria: 'Következő kép'
+            },
+            en: {
+                navAbout: 'About Us',
+                navContact: 'Contact',
+                heroLine1: 'Premium',
+                heroLine3: 'For Your Home',
+                tabGarments: 'Curtains',
+                tabFurniture: 'Furniture Design',
+                tabDesign: 'Interior Design',
+                swapGarments: 'Textiles',
+                swapFurniture: 'Furniture',
+                swapDesign: 'Interior Design',
+                subGarments: 'Sheer, dim-out and blackout curtains, made to measure.',
+                subFurniture: 'Custom-designed furniture and upholstered pieces.',
+                subDesign: 'Full-service interior design and execution.',
+                refTitle: 'References',
+                refSubtitle: 'Selected textile and interior photos',
+                g1Text: 'Cream-grey layering, an elegant and light composition.',
+                g2Text: 'Two-layer solution with warm light filtering and depth.',
+                g3Text: 'Linen-effect translucent fabric with natural light transmission.',
+                g4Title: 'Decorative Pillow',
+                g4Text: 'Premium velvet covers with custom pillow making.',
+                ctTitle: 'Our Range - by Type',
+                sheer: 'Sheer',
+                ctSheerText: 'Lets natural light through, creating a light and airy effect. Available in white and coloured variants, made from Spanish textiles.',
+                decor: 'Decor + Sheer',
+                ctDecorText: 'The sheer weave keeps rooms bright without giving up privacy. Decor curtains shield against heat and cold, filter out UV radiation and block the view in — as a fully drawable curtain or as a decorative panel alone.',
+                ctDimText: 'A two-layer light-filtering weave that insulates and protects against UV radiation. Filters out 60–90% of the incoming light.',
+                ctBlackoutText: 'Full darkness, even in broad daylight.',
+                accessories: 'Home Textiles',
+                ctAccText: 'Premium decorative covers and bespoke cushions, made to order — even from your curtain fabric.',
+                brandsTitle: 'Our Brands',
+                brandsSubtitle: 'Turkish and Spanish premium textiles',
+                furnTitle: 'Furniture References',
+                furnSubtitle: 'Selected furniture and interior works',
+                f1Title: 'Custom Coffee Table',
+                f1Text: 'Custom-designed coffee table in premium wood, for a warm and elegant living room.',
+                f2Title: 'Kitchen Counter and Bar Stool',
+                f2Text: 'Marble kitchen island with a custom-designed bar stool and lighting.',
+                f3Title: 'Custom Desk',
+                f3Text: 'Wooden desk with marble inlay, for a premium office interior.',
+                f4Title: 'Outdoor Swing',
+                f4Text: 'Custom-designed steel and wood garden swing with distinctive styling.',
+                desTitle: 'Design References',
+                desSubtitle: 'Selected interior and design works',
+                d1Title: 'Design Kitchen',
+                d1Text: 'Custom kitchen furniture combining stainless steel and wood, with an open-plan layout.',
+                d2Title: 'Living Room and Kitchen',
+                d2Text: 'Wall panelling and an open kitchen island in a coordinated, warm interior.',
+                d3Title: 'Illuminated Wall Feature',
+                d3Text: 'Backlit decorative panel combined with a living plant wall.',
+                d4Title: 'Minimalist Living Room',
+                d4Text: 'Leather seating, sheer curtains and understated lighting.',
+                contactTitle: 'Contact',
+                contactIntro: 'Have a question? We will help you find the textiles that suit your home.',
+                contactPhone: 'Phone',
+                contactAddress: 'Address',
+                formKicker: 'Write to Us',
+                formName: 'Name',
+                formMessage: 'Message',
+                formSubmit: 'Send',
+                footerCopy: '© 2025 Perfect House Enterieur — All rights reserved',
+                backToTop: 'Back to top',
+                expandAria: 'Enlarge',
+                closeAria: 'Close',
+                prevAria: 'Previous photo',
+                nextAria: 'Next photo'
+            }
         };
+
+        const swapKeyMap = {
+            garments:  'swapGarments',
+            furniture: 'swapFurniture',
+            design:    'swapDesign'
+        };
+
+        const subKeyMap = {
+            garments:  'subGarments',
+            furniture: 'subFurniture',
+            design:    'subDesign'
+        };
+
+        let currentLang = 'hu';
+        let currentTab = 'garments';
 
         const heroImageMap = {
             garments:  "url('images/hero-bg.jpg')",
@@ -1500,28 +2236,45 @@
             design:    pageBodyDesign
         };
 
-        const SCROLL_UNIT = 500;
+        /* Breathing room left between the header and the headline after scrolling. */
+        const HEADER_GAP = 28;
+        /* Stop short of that seated position, so a little more of the hero stays in view. */
+        const SCROLL_SHORTEN = 0.85;
         let hasAutoScrolled = false;
+
+        /* Decode the category backgrounds up front, otherwise the first click
+           pays for a multi-megabyte image decode in the middle of the animation. */
+        window.addEventListener('load', () => {
+            Object.values(heroImageMap).forEach(cssUrl => {
+                const preload = new Image();
+                preload.src = cssUrl.slice(5, -2);
+            });
+        });
 
         tabItems.forEach((item, index) => {
             item.addEventListener('click', () => {
+                const tab = item.dataset.tab;
+                const firstReveal = !hero.classList.contains('explored');
+
                 tabItems.forEach(t => t.classList.remove('active'));
                 tabContents.forEach(c => c.classList.remove('active'));
                 item.classList.add('active');
                 tabSlider.classList.add('visible');
                 tabSlider.style.transform = `translateX(${index * 100}%)`;
-                heroBg.classList.add('zoomed');
-                heroOverlay.classList.add('cleared');
-                heroDotsLogo.classList.add('visible');
-                heroDotsText.classList.add('visible');
-                heroGlowLogo.classList.add('visible');
-                heroGlowText.classList.add('visible');
-                document.getElementById('tab-' + item.dataset.tab).classList.add('active');
+                document.getElementById('tab-' + tab).classList.add('active');
+                currentTab = tab;
 
-                const targetPageBody = pageBodyMap[item.dataset.tab];
+                /* Single switch from brand-introduction to category-exploration state. */
+                hero.classList.add('explored');
+                document.body.classList.add('site-explored');
+
+                document.body.classList.remove('theme-garments', 'theme-furniture', 'theme-design');
+                document.body.classList.add('theme-' + tab);
+
+                const targetPageBody = pageBodyMap[tab];
                 pageBodies.forEach(pb => pb.classList.toggle('active', pb === targetPageBody));
 
-                const newImage = heroImageMap[item.dataset.tab];
+                const newImage = heroImageMap[tab];
                 if (heroBg.style.backgroundImage !== newImage) {
                     heroBg.style.opacity = '0';
                     setTimeout(() => {
@@ -1530,26 +2283,180 @@
                     }, 300);
                 }
 
-                const alreadyVisible = categoriesSection.getBoundingClientRect().top < window.innerHeight * 0.6;
-                if (!hasAutoScrolled && !alreadyVisible) {
-                    window.scrollBy({ top: SCROLL_UNIT, behavior: 'auto' });
-                }
-                hasAutoScrolled = true;
-
-                const newWord = wordMap[item.dataset.tab];
+                const newWord = translations[currentLang][swapKeyMap[tab]];
+                const newSub = translations[currentLang][subKeyMap[tab]];
                 swapWord.classList.remove('in');
                 swapWord.classList.add('out');
+                if (!firstReveal) heroSubline.style.opacity = '0';
                 setTimeout(() => {
                     swapWord.textContent = newWord;
+                    heroSubline.textContent = newSub;
+                    heroSubline.style.opacity = '';
                     swapWord.classList.remove('out');
                     swapWord.classList.add('in');
                 }, 220);
+
+                /* Runs alongside the hero transition. Scrolls only far enough to
+                   seat the headline just under the header, so the whole hero text
+                   stays visible instead of sliding up behind it. */
+                if (!hasAutoScrolled) {
+                    const lift = parseFloat(getComputedStyle(hero).getPropertyValue('--hero-text-lift')) || 0;
+                    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
+                    const headlineTop = heroHeadline.getBoundingClientRect().top + window.scrollY - lift;
+                    const seated = Math.max(0, headlineTop - navH - HEADER_GAP);
+                    const target = seated * SCROLL_SHORTEN;
+                    if (target - window.scrollY > 40) {
+                        window.scrollTo({ top: target, behavior: 'smooth' });
+                    }
+                }
+                hasAutoScrolled = true;
             });
         });
 
         document.getElementById('back-to-top').addEventListener('click', () => {
             window.scrollTo(0, 0);
         });
+
+        /* Reference lightbox. Each card names a folder under images/references/
+           (section.reference, e.g. 2.3); photo 1 is the one already on the card,
+           and any further ones are simply files named 2, 3, 4… in that folder,
+           which this probes for on first open rather than needing a manifest. */
+        (() => {
+            const lightbox = document.getElementById('ref-lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const dotsWrap = document.getElementById('lightbox-dots');
+            const prevBtn = lightbox.querySelector('.lightbox-nav.prev');
+            const nextBtn = lightbox.querySelector('.lightbox-nav.next');
+            const closeBtn = lightbox.querySelector('.lightbox-close');
+
+            const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG'];
+            const MAX_PHOTOS = 12;
+            const cache = {};
+            let photos = [];
+            let current = 0;
+
+            /* Resolves to the photo's URL, or null once the folder runs out. */
+            function findPhoto(ref, index) {
+                return new Promise(resolve => {
+                    let i = 0;
+                    (function attempt() {
+                        if (i >= EXTENSIONS.length) return resolve(null);
+                        const url = `images/references/${ref}/${index}.${EXTENSIONS[i++]}`;
+                        const probe = new Image();
+                        probe.onload = () => resolve(url);
+                        probe.onerror = attempt;
+                        probe.src = url;
+                    })();
+                });
+            }
+
+            async function collectPhotos(ref, firstUrl) {
+                if (cache[ref]) return cache[ref];
+                const found = [firstUrl];
+                for (let n = 2; n <= MAX_PHOTOS; n++) {
+                    const url = await findPhoto(ref, n);
+                    if (!url) break;
+                    found.push(url);
+                }
+                cache[ref] = found;
+                return found;
+            }
+
+            function renderDots() {
+                dotsWrap.innerHTML = '';
+                photos.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.setAttribute('aria-label', String(i + 1));
+                    dot.classList.toggle('active', i === current);
+                    dot.addEventListener('click', () => show(i));
+                    dotsWrap.appendChild(dot);
+                });
+            }
+
+            function show(index) {
+                current = (index + photos.length) % photos.length;
+                lightboxImg.src = photos[current];
+                Array.from(dotsWrap.children).forEach((dot, i) => {
+                    dot.classList.toggle('active', i === current);
+                });
+            }
+
+            async function open(card) {
+                const ref = card.dataset.ref;
+                const img = card.querySelector('img');
+                const title = card.querySelector('.gallery-overlay-title');
+
+                photos = [img.getAttribute('src')];
+                current = 0;
+                lightboxImg.src = photos[0];
+                lightboxImg.alt = title ? title.textContent : img.alt;
+                lightbox.classList.add('single');
+                lightbox.hidden = false;
+                document.body.style.overflow = 'hidden';
+                requestAnimationFrame(() => lightbox.classList.add('open'));
+                renderDots();
+
+                /* The extra photos land as soon as they are found, so the first
+                   one is on screen immediately either way. */
+                photos = await collectPhotos(ref, photos[0]);
+                lightbox.classList.toggle('single', photos.length < 2);
+                renderDots();
+            }
+
+            function close() {
+                lightbox.classList.remove('open');
+                document.body.style.overflow = '';
+                setTimeout(() => { lightbox.hidden = true; }, 300);
+            }
+
+            document.querySelectorAll('.gallery-card[data-ref]').forEach(card => {
+                card.addEventListener('click', () => open(card));
+            });
+
+            prevBtn.addEventListener('click', e => { e.stopPropagation(); show(current - 1); });
+            nextBtn.addEventListener('click', e => { e.stopPropagation(); show(current + 1); });
+            closeBtn.addEventListener('click', close);
+
+            /* Anywhere outside the photo itself closes. */
+            lightbox.addEventListener('click', e => {
+                if (e.target === lightbox || e.target.classList.contains('lightbox-stage')) close();
+            });
+
+            document.addEventListener('keydown', e => {
+                if (lightbox.hidden) return;
+                if (e.key === 'Escape') close();
+                if (e.key === 'ArrowLeft') show(current - 1);
+                if (e.key === 'ArrowRight') show(current + 1);
+            });
+        })();
+
+        /* Home-textile band: cycles on its own until someone picks a slide,
+           after which it stays on their choice. */
+        (() => {
+            const slider = document.getElementById('textile-slider');
+            if (!slider) return;
+
+            const slides = slider.querySelectorAll('.curtain-slide');
+            const dots = slider.querySelectorAll('.curtain-dots button');
+            const SLIDE_MS = 5000;
+            let current = 0;
+            let timer = setInterval(() => show(current + 1), SLIDE_MS);
+
+            function show(index) {
+                current = (index + slides.length) % slides.length;
+                slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+                dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+            }
+
+            dots.forEach((dot, i) => {
+                dot.addEventListener('click', () => {
+                    clearInterval(timer);
+                    timer = null;
+                    show(i);
+                });
+            });
+        })();
 
         const revealObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -1561,6 +2468,49 @@
         }, { threshold: 0.2 });
 
         document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        /* ========== LANGUAGE SWITCH ========== */
+        const langButtons = document.querySelectorAll('.lang-btn');
+
+        function applyLang(lang) {
+            const dict = translations[lang];
+            if (!dict) return;
+            currentLang = lang;
+
+            document.documentElement.lang = lang;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const value = dict[el.dataset.i18n];
+                if (value !== undefined) el.textContent = value;
+            });
+
+            document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+                const value = dict[el.dataset.i18nAria];
+                if (value !== undefined) el.setAttribute('aria-label', value);
+            });
+
+            swapWord.textContent = dict[swapKeyMap[currentTab]];
+            if (hero.classList.contains('explored')) {
+                heroSubline.textContent = dict[subKeyMap[currentTab]];
+            }
+
+            langButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+
+            try {
+                localStorage.setItem('phe-lang', lang);
+            } catch (e) { /* storage unavailable */ }
+        }
+
+        langButtons.forEach(btn => {
+            btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+        });
+
+        let savedLang = null;
+        try {
+            savedLang = localStorage.getItem('phe-lang');
+        } catch (e) { /* storage unavailable */ }
+
+        applyLang(savedLang === 'en' ? 'en' : 'hu');
     </script>
 </body>
 </html>
